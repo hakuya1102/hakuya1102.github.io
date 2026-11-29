@@ -14,9 +14,9 @@ theme = "blowfish"
   # Recommended pairing:
   #   natochi style  -> colorScheme = "noir", defaultAppearance = "dark", autoSwitchAppearance = false
   #   blowfish style -> colorScheme = "blowfish", defaultAppearance = "dark", autoSwitchAppearance = true
-  colorScheme = "noir"
+  colorScheme = "blowfish"
   defaultAppearance = "dark"
-  autoSwitchAppearance = false
+  autoSwitchAppearance = true
   enableSearch = true
   enableCodeCopy = true
   mainSections = ["travel", "learning", "posts"]
@@ -36,7 +36,7 @@ theme = "blowfish"
   # 1-line homepage switch:
   #   "natochi" -> soaring foliage-bough tree homepage (branches configured in data/tree.yaml)
   #   "hero" | "profile" | "card" | "background" | "page" -> native Blowfish v3.11 layouts
-  layout = "natochi"
+  layout = "hero"
   showRecent = true
   showRecentItems = 5
   showMoreLink = true
