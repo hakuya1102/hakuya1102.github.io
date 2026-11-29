@@ -1,0 +1,855 @@
+:root {
+  --paper: #28262a;
+  --paper-deep: #1e1c20;
+  --ink: #c2c5cd;
+  --ink-bright: #e4e6ec;
+  --ink-muted: #8a8d96;
+  --ink-faint: rgba(194, 197, 205, 0.22);
+  --ink-stem: rgba(194, 197, 205, 0.36);
+  --pill-bg: #babdc5;
+  --pill-fg: #242226;
+  --font-sans: "Libre Franklin", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  transition: opacity 0.22s ease;
+}
+
+body.is-exiting {
+  opacity: 0;
+}
+
+::selection {
+  background: rgba(194, 197, 205, 0.28);
+  color: var(--ink-bright);
+}
+
+#sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  z-index: 0;
+}
+
+body.is-expanded #sheet {
+  cursor: pointer;
+}
+
+/* Soft dark woodblock plate edge vignette */
+.plate-frame {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 0 0 0 6px rgba(16, 15, 18, 0.72),
+    inset 0 0 38px 10px rgba(14, 13, 16, 0.68);
+}
+
+/* Quiet site mark */
+.site-mark {
+  position: fixed;
+  top: 22px;
+  left: 26px;
+  z-index: 20;
+}
+
+.site-mark-btn {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 4px 2px;
+  color: var(--ink-muted);
+  font: 500 13px/1.2 var(--font-sans);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  opacity: 0.62;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.site-mark-btn:hover,
+.site-mark-btn:focus-visible {
+  opacity: 1;
+  color: var(--ink-bright);
+  outline: none;
+}
+
+/* Interactive twig labels attached to procedural branches */
+.twig-nav {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-expanded .twig-nav {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.twig-label {
+  position: absolute;
+  pointer-events: auto;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  transform: translateY(-50%);
+  transition: color 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.twig-left {
+  transform: translate(-100%, -50%);
+  align-items: flex-end;
+  text-align: right;
+}
+
+.twig-right {
+  transform: translate(0, -50%);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.twig-text {
+  font-size: clamp(13.5px, 1.05vw, 15.5px);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  text-transform: lowercase;
+  position: relative;
+}
+
+.twig-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.72;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.twig-left .twig-text::after {
+  transform-origin: right center;
+}
+
+.twig-hint {
+  font-size: 11px;
+  color: var(--ink-muted);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  white-space: nowrap;
+}
+
+.twig-label:hover,
+.twig-label:focus-visible {
+  color: var(--ink-bright);
+  outline: none;
+}
+
+.twig-label:hover .twig-text::after,
+.twig-label:focus-visible .twig-text::after {
+  transform: scaleX(1);
+}
+
+.twig-label:hover .twig-hint,
+.twig-label:focus-visible .twig-hint {
+  opacity: 0.88;
+  transform: translateY(0);
+}
+
+.twig-left:hover {
+  transform: translate(calc(-100% - 4px), -50%);
+}
+
+.twig-right:hover {
+  transform: translate(4px, -50%);
+}
+
+/* ==========================================================================
+   Expandable Data-Driven Branch Panels (works identically for ANY branch!)
+   ========================================================================== */
+.branch-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.branch-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+}
+
+.branch-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Left-side branch -> tree glides right -> panel opens cleanly on left */
+.branch-from-left {
+  justify-content: flex-start;
+  padding: 58px clamp(28px, 34vw, 480px) 92px clamp(28px, 7.5vw, 112px);
+}
+
+/* Right-side branch -> tree glides left -> panel opens cleanly on right */
+.branch-from-right {
+  justify-content: flex-end;
+  padding: 58px clamp(28px, 5vw, 76px) 92px clamp(28px, 31vw, 430px);
+}
+
+.branch-layout {
+  pointer-events: auto;
+  width: min(620px, 100%);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.branch-panel.has-photos .branch-layout {
+  width: min(920px, 100%);
+  grid-template-columns: minmax(290px, 1fr) minmax(240px, 330px);
+  gap: clamp(28px, 4vw, 56px);
+}
+
+.branch-panel.photos-2 .branch-layout {
+  grid-template-columns: minmax(320px, 1fr) minmax(190px, 230px);
+}
+
+.branch-from-left .branch-layout {
+  transform: translateX(-28px);
+}
+
+.branch-from-right .branch-layout {
+  transform: translateX(28px);
+}
+
+.branch-panel.is-active .branch-layout {
+  transform: translateX(0);
+}
+
+.branch-eyebrow {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.branch-lead {
+  margin: 0 0 14px;
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.62;
+  font-weight: 400;
+  color: var(--ink-bright);
+  text-transform: lowercase;
+}
+
+.branch-lead strong {
+  font-weight: 600;
+}
+
+.branch-summary {
+  margin: 0 0 22px;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink);
+  text-transform: lowercase;
+}
+
+/* ==========================================================================
+   Botanical Submenus (sprouting sub-branches with staggered ink cascade!)
+   ========================================================================== */
+.submenu-tree {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 14px;
+  margin-bottom: 24px;
+}
+
+/* Vertical delicate stem linking sub-branches */
+.submenu-tree::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--ink-stem);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.branch-panel.is-active .submenu-tree::before {
+  transform: scaleY(1);
+}
+
+.submenu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 6px 7px 0;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: 0;
+  transform: translateX(-12px);
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+    color 0.2s ease;
+}
+
+.branch-panel.is-active .submenu-item {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Horizontal sprouting ink offshoot per submenu item */
+.submenu-stem {
+  flex-shrink: 0;
+  width: 18px;
+  height: 1px;
+  background: var(--ink-stem);
+  position: relative;
+  margin-left: -14px;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.submenu-stem::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.submenu-item:hover,
+.submenu-item:focus-visible {
+  color: var(--ink-bright);
+  outline: none;
+}
+
+.submenu-item:hover .submenu-stem,
+.submenu-item:focus-visible .submenu-stem {
+  width: 28px;
+  background: var(--ink-bright);
+}
+
+.submenu-item:hover .submenu-stem::after,
+.submenu-item:focus-visible .submenu-stem::after {
+  background: var(--ink-bright);
+  transform: scale(1.25);
+}
+
+.submenu-content {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.submenu-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  text-transform: lowercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.submenu-count {
+  font-style: normal;
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--ink-stem);
+  color: var(--ink-muted);
+}
+
+.submenu-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-transform: lowercase;
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
+}
+
+.submenu-item:hover .submenu-hint {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Auto-Populated Hugo Posts List & Inline Section Filter Chips
+   ========================================================================== */
+.branch-posts-wrap {
+  margin-top: 6px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.filter-chip {
+  appearance: none;
+  border: 1px solid var(--ink-faint);
+  background: transparent;
+  color: var(--ink-muted);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font: 500 11.5px/1.2 var(--font-sans);
+  text-transform: lowercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.filter-chip span {
+  opacity: 0.65;
+  font-size: 10.5px;
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+  border-color: rgba(194, 197, 205, 0.55);
+  color: var(--ink-bright);
+  outline: none;
+}
+
+.filter-chip.is-selected {
+  background: var(--pill-bg);
+  border-color: var(--pill-bg);
+  color: var(--pill-fg);
+}
+
+.writing-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink-faint);
+  max-height: 36vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+
+.writing-list li {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.4s ease var(--stagger, 120ms),
+    transform 0.4s ease var(--stagger, 120ms);
+}
+
+.branch-panel.is-active .writing-list li {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.writing-list li[hidden] {
+  display: none;
+}
+
+.writing-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 4px;
+  border-bottom: 1px solid var(--ink-faint);
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.2s ease, padding-left 0.22s ease, border-color 0.2s ease;
+}
+
+.writing-item:hover,
+.writing-item:focus-visible {
+  color: var(--ink-bright);
+  padding-left: 8px;
+  border-bottom-color: rgba(194, 197, 205, 0.45);
+  outline: none;
+}
+
+.writing-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.draft-badge {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(194, 197, 205, 0.35);
+  color: var(--ink-muted);
+  text-transform: lowercase;
+}
+
+.writing-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.writing-section {
+  text-transform: lowercase;
+  opacity: 0.78;
+}
+
+.writing-empty {
+  padding: 16px 4px;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  text-transform: lowercase;
+}
+
+/* ==========================================================================
+   Tilted, Taped Monochrome Polaroids (blooms into full color on hover!)
+   ========================================================================== */
+.polaroid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 18px 16px;
+  align-items: start;
+}
+
+.polaroid-count-1,
+.polaroid-count-2 {
+  grid-template-columns: minmax(150px, 195px);
+  justify-content: center;
+  gap: 20px;
+}
+
+.polaroid {
+  position: relative;
+  margin: 0;
+  padding: 8px 8px 26px;
+  background: #d5d7dd;
+  color: #2c2a30;
+  border-radius: 2px;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
+  transform: rotate(var(--tilt, 0deg)) translateY(12px);
+  opacity: 0;
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    opacity 0.55s ease var(--delay, 0ms);
+}
+
+.branch-panel.is-active .polaroid {
+  opacity: 1;
+  transform: rotate(var(--tilt, 0deg)) translateY(0);
+}
+
+.polaroid:hover {
+  z-index: 4;
+  transform: rotate(0deg) scale(1.05) translateY(-4px);
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.55);
+}
+
+.polaroid .tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 46px;
+  height: 15px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(210, 212, 218, 0.38);
+  backdrop-filter: blur(2px);
+  border-left: 1px dashed rgba(255, 255, 255, 0.16);
+  border-right: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+.polaroid-img-wrap {
+  width: 100%;
+  aspect-ratio: 6 / 7;
+  overflow: hidden;
+  background: #232126;
+}
+
+.polaroid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(100%) contrast(1.08) brightness(0.92);
+  transition: filter 0.45s ease, transform 0.45s ease;
+}
+
+.polaroid:hover img {
+  filter: grayscale(0%) contrast(1.02) brightness(1);
+  transform: scale(1.03);
+}
+
+.polaroid figcaption {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: #46444b;
+  text-align: center;
+  text-transform: lowercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bottom-left Back Pill */
+.back-pill {
+  position: fixed;
+  left: 28px;
+  bottom: 24px;
+  z-index: 20;
+  appearance: none;
+  border: none;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font: 600 12.5px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+  transition: transform 0.22s ease, background-color 0.2s ease;
+}
+
+.back-pill[hidden] {
+  display: none;
+}
+
+.back-pill:hover,
+.back-pill:focus-visible {
+  background: var(--ink-bright);
+  transform: translateX(-2px);
+  outline: none;
+}
+
+/* Bottom-right Floating Music Widget */
+.music-widget {
+  position: fixed;
+  right: 26px;
+  bottom: 22px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.music-caption {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding-right: 14px;
+  color: var(--ink-bright);
+  opacity: 0.84;
+  font-size: 11px;
+  line-height: 1.38;
+  text-align: left;
+  pointer-events: none;
+  text-shadow: 0 1px 8px rgba(20, 18, 22, 0.92);
+  transition: opacity 0.35s ease;
+}
+
+body.is-playing .music-caption {
+  opacity: 0.42;
+}
+
+.caption-arrow {
+  width: 20px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-bottom: -3px;
+}
+
+.music-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 11px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background-color 0.2s ease;
+}
+
+.music-pill:hover {
+  background: #cfd2da;
+}
+
+.music-btn {
+  appearance: none;
+  border: none;
+  background: none;
+  color: inherit;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.music-btn:hover,
+.music-btn:focus-visible {
+  background: rgba(36, 34, 38, 0.12);
+  outline: none;
+}
+
+.music-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.music-btn svg[hidden] {
+  display: none !important;
+}
+
+body.is-playing .icon-play {
+  display: none;
+}
+
+body:not(.is-playing) .icon-pause {
+  display: none;
+}
+
+.music-track {
+  max-width: 210px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: lowercase;
+}
+
+.music-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(36, 34, 38, 0.35);
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+body.is-playing .music-dot {
+  background: #242226;
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.6); opacity: 0.45; }
+}
+
+/* Responsive (mobile & tablet) */
+@media (max-width: 960px) {
+  .branch-from-left,
+  .branch-from-right {
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+    padding: 72px 24px 104px;
+    background: rgba(34, 32, 36, 0.78);
+    backdrop-filter: blur(4px);
+  }
+
+  .branch-panel.has-photos .branch-layout,
+  .branch-panel.photos-2 .branch-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .polaroid-grid,
+  .polaroid-count-2 {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    max-width: 340px;
+  }
+
+  .music-caption {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
