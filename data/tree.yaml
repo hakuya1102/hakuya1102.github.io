@@ -1,0 +1,123 @@
+# ==============================================================================
+# Interactive Tree Homepage Config (はくやのひみつきち)
+#
+# HOW TO ADD OR EDIT A BRANCH (zero HTML/JS/CSS changes needed!):
+#   1. Copy any block under `branches:` below.
+#   2. Give it a unique `id`, `label`, `side` (left | right), and `height` (0.30..0.88).
+#   3. Add any combination of:
+#        - `submenus:`  -> clickable sub-branches (link to Blowfish pages)
+#        - `sections:`  -> auto-pulls latest Hugo posts from those content/ folders
+#        - `photos:`    -> auto-generates tilted WebP Polaroids from assets/
+#        - `roots: true`-> lifts the soil horizon to reveal underground roots
+# ==============================================================================
+
+site_mark: "はくやのひみつきち"
+
+branches:
+  - id: study
+    label: "study notes"
+    hint: "llm, pytorch & math"
+    side: left
+    height: 0.84
+    eyebrow: "branch 01 · study & lab notes"
+    summary: "building language models from scratch, pytorch experiments, and math derivations."
+    sections: ["learning"]
+    max_posts: 6
+    submenus:
+      - label: "llm from scratch"
+        hint: "raschka book · cuda lab"
+        url: "/learning/llm/"
+        match: "/learning/llm/"
+      - label: "all study notes →"
+        hint: "open full blowfish section"
+        url: "/learning/"
+      - label: "browse by tags"
+        hint: "pytorch, math, papers"
+        url: "/tags/"
+
+  - id: travel
+    label: "travel"
+    hint: "trips, photos & reviews"
+    side: right
+    height: 0.74
+    eyebrow: "branch 02 · travel & reviews"
+    summary: "city walks, photo-heavy tourism reviews, food finds, and notes from the road."
+    sections: ["travel", "posts"]
+    max_posts: 6
+    submenus:
+      - label: "travel reviews →"
+        hint: "open blowfish card view"
+        url: "/travel/"
+        match: "/travel/"
+      - label: "general posts"
+        hint: "everyday notes & logs"
+        url: "/posts/"
+        match: "/posts/"
+      - label: "browse by tags"
+        hint: "cities, countries & themes"
+        url: "/tags/"
+      - label: "categories"
+        hint: "travel, study & more"
+        url: "/categories/"
+    photos:
+      - path: "img/hiro3.jpg"
+        caption: "coastal breeze"
+        tilt: "-3.5deg"
+      - path: "img/kotone.jpg"
+        caption: "sunny detour"
+        tilt: "3.2deg"
+
+  - id: writing
+    label: "writing"
+    hint: "all recent entries"
+    side: left
+    height: 0.56
+    eyebrow: "branch 03 · recent writing"
+    summary: "chronological stream across every branch — filter here or click any entry to read."
+    sections: ["travel", "learning", "posts"]
+    max_posts: 10
+    filterable: true
+    submenus:
+      - label: "travel reviews →"
+        url: "/travel/"
+      - label: "study notes →"
+        url: "/learning/"
+      - label: "all posts →"
+        url: "/posts/"
+
+  - id: me
+    label: "me"
+    hint: "hakuya · about & links"
+    side: right
+    height: 0.43
+    roots: true
+    eyebrow: "hi, welcome to はくやのひみつきち."
+    lead: "i'm <strong>はくや</strong> — learning large language models from scratch, wandering through new cities, and keeping quiet field notes here."
+    summary: "every branch on this tree unfolds into its own submenu, leading straight into the full hugo + blowfish reader inside."
+    submenus:
+      - label: "github"
+        hint: "code & llm-lab"
+        url: "https://github.com/hakuya1102"
+        external: true
+      - label: "email"
+        hint: "hakuya1102@gmail.com"
+        url: "mailto:hakuya1102@gmail.com"
+      - label: "travel reviews →"
+        url: "/travel/"
+      - label: "study notes →"
+        url: "/learning/"
+      - label: "tags →"
+        url: "/tags/"
+    photos:
+      - path: "img/hiro3.jpg"
+        caption: "by the sea"
+        tilt: "-4.5deg"
+      - path: "img/hiro_2.jpg"
+        caption: "quiet afternoon"
+        tilt: "3.8deg"
+      - path: "img/kotone.jpg"
+        caption: "bright days"
+        tilt: "-2.6deg"
+      - path: "img/hiro.jpg"
+        caption: "lab experiments"
+        tilt: "5.2deg"

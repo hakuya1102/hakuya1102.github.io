@@ -1,5 +1,6 @@
-# Hugo build output
+# Hugo build output & lockfile
 /public/
+.hugo_build.lock
 
 # Hugo server cache
 /resources/_gen/
@@ -7,6 +8,7 @@
 # OS / Editor junk
 .DS_Store
 Thumbs.db
+.history/
 
 # Node dependencies (if used)
 node_modules/

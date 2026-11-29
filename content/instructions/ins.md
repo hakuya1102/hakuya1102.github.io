@@ -1,7 +1,0 @@
-+++
-date = '2025-09-21T16:07:28+08:00'
-title = 'Hello Instructions'
-draft = false
-+++
-
-instruction test

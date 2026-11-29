@@ -1,0 +1,217 @@
+{{- $tree := hugo.Data.tree -}}
+{{- $branches := $tree.branches -}}
+<!doctype html>
+<html lang="{{ site.Language.Lang | default "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ .Site.Title }}</title>
+  <meta name="description" content="{{ .Site.Params.author.bio | default .Site.Title }}">
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+  {{- $css := resources.Get "css/home-print.css" | resources.Fingerprint -}}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+</head>
+<body class="view-home">
+  <!-- Full-viewport printmaking canvas (WebGL paper-grain shader + Canvas 2D fallback) -->
+  <canvas id="sheet" aria-label="{{ .Site.Title }} interactive navigation tree"></canvas>
+
+  <!-- Subtle etched plate vignette frame -->
+  <div class="plate-frame" aria-hidden="true"></div>
+
+  <!-- Quiet site mark -->
+  <header class="site-mark">
+    <button type="button" class="site-mark-btn" data-action="home" aria-label="Return to tree">
+      {{ $tree.site_mark | default .Site.Title }}
+    </button>
+  </header>
+
+  <!-- Data-driven twig buttons positioned dynamically onto the procedural tree -->
+  <nav class="twig-nav" aria-label="Tree branches">
+    {{- range $branches }}
+      {{- $side := .side | default "left" -}}
+      <button
+        type="button"
+        class="twig-label twig-{{ $side }}"
+        id="twig-{{ .id }}"
+        data-branch="{{ .id }}"
+        data-side="{{ $side }}"
+        data-height="{{ .height | default 0.6 }}"
+        data-roots="{{ if .roots }}true{{ else }}false{{ end }}"
+        aria-expanded="false"
+        aria-controls="panel-{{ .id }}"
+      >
+        <span class="twig-text">{{ .label }}</span>
+        {{- with .hint }}
+        <span class="twig-hint">{{ . }}</span>
+        {{- end }}
+      </button>
+    {{- end }}
+  </nav>
+
+  <!-- Data-driven expandable branch panels (one per branch in data/tree.yaml) -->
+  <main class="branch-stage" aria-live="polite">
+    {{- range $branch := $branches -}}
+      {{- $side := $branch.side | default "left" -}}
+      {{- $hasPhotos := gt (len ($branch.photos | default slice)) 0 -}}
+      {{- $photoCount := len ($branch.photos | default slice) -}}
+      {{- $branchPages := slice -}}
+      {{- if $branch.sections -}}
+        {{- $branchPages = where site.RegularPages "Section" "in" $branch.sections -}}
+      {{- end -}}
+      {{- $maxPosts := $branch.max_posts | default 6 -}}
+
+      <section
+        class="branch-panel branch-from-{{ $side }}{{ if $hasPhotos }} has-photos photos-{{ $photoCount }}{{ end }}"
+        id="panel-{{ $branch.id }}"
+        data-panel="{{ $branch.id }}"
+        aria-hidden="true"
+      >
+        <div class="branch-layout">
+          <div class="branch-main">
+            {{- with $branch.eyebrow }}
+            <p class="branch-eyebrow">{{ . }}</p>
+            {{- end }}
+
+            {{- with $branch.lead }}
+            <p class="branch-lead">{{ . | safeHTML }}</p>
+            {{- end }}
+
+            {{- with $branch.summary }}
+            <p class="branch-summary">{{ . }}</p>
+            {{- end }}
+
+            <!-- Botanical Sub-Branches (replicable submenus from data/tree.yaml) -->
+            {{- with $branch.submenus }}
+            <nav class="submenu-tree" aria-label="{{ $branch.label }} submenu">
+              {{- range $idx, $sub := . }}
+                {{- $count := 0 -}}
+                {{- if $sub.match -}}
+                  {{- range site.RegularPages -}}
+                    {{- if hasPrefix .RelPermalink $sub.match -}}
+                      {{- $count = add $count 1 -}}
+                    {{- end -}}
+                  {{- end -}}
+                {{- end -}}
+                <a
+                  class="submenu-item"
+                  style="--stagger: {{ mul $idx 55 }}ms;"
+                  href="{{ if $sub.external }}{{ $sub.url }}{{ else if hasPrefix $sub.url "mailto:" }}{{ $sub.url }}{{ else }}{{ $sub.url | relURL }}{{ end }}"
+                  {{ if $sub.external }}target="_blank" rel="noopener"{{ else if not (hasPrefix $sub.url "mailto:") }}data-transition="blowfish"{{ end }}
+                >
+                  <span class="submenu-stem" aria-hidden="true"></span>
+                  <span class="submenu-content">
+                    <span class="submenu-label">
+                      {{ $sub.label }}
+                      {{- if gt $count 0 }}<em class="submenu-count">{{ $count }}</em>{{ end }}
+                    </span>
+                    {{- with $sub.hint }}
+                    <span class="submenu-hint">{{ . }}</span>
+                    {{- end }}
+                  </span>
+                </a>
+              {{- end }}
+            </nav>
+            {{- end }}
+
+            <!-- Auto-populated live Hugo posts for this branch -->
+            {{- if $branch.sections }}
+            <div class="branch-posts-wrap">
+              {{- if and $branch.filterable (gt (len $branchPages) 0) }}
+              <div class="filter-bar" role="tablist" aria-label="Filter entries by section">
+                <button type="button" class="filter-chip is-selected" data-filter="all" role="tab" aria-selected="true">all</button>
+                {{- range $sec := $branch.sections -}}
+                  {{- $secCount := len (where $branchPages "Section" $sec) -}}
+                  {{- if gt $secCount 0 }}
+                  <button type="button" class="filter-chip" data-filter="{{ $sec }}" role="tab" aria-selected="false">{{ $sec }} <span>{{ $secCount }}</span></button>
+                  {{- end -}}
+                {{- end }}
+              </div>
+              {{- end }}
+
+              <ul class="writing-list">
+                {{- range $idx, $p := first $maxPosts $branchPages.ByDate.Reverse }}
+                <li data-entry-section="{{ $p.Section }}" style="--stagger: {{ add 120 (mul $idx 45) }}ms;">
+                  <a class="writing-item" href="{{ $p.RelPermalink }}" data-transition="blowfish">
+                    <span class="writing-title">
+                      {{ $p.Title }}
+                      {{- if $p.Draft }}<em class="draft-badge">draft</em>{{ end }}
+                    </span>
+                    <span class="writing-meta">
+                      <span class="writing-section">{{ $p.Section }}</span>
+                      <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006 · 01 · 02" }}</time>
+                    </span>
+                  </a>
+                </li>
+                {{- else }}
+                <li class="writing-empty">no entries in this branch yet — drop a markdown post under content/ to grow it here.</li>
+                {{- end }}
+              </ul>
+            </div>
+            {{- end }}
+          </div>
+
+          <!-- Optional taped Polaroid collage (monochrome at rest, full color on hover) -->
+          {{- if $hasPhotos }}
+          <div class="polaroid-grid polaroid-count-{{ $photoCount }}" aria-label="{{ $branch.label }} snapshots">
+            {{- range $idx, $p := $branch.photos -}}
+              {{- with resources.Get $p.path -}}
+                {{- $thumb := .Fill "360x420 Center webp q84" -}}
+                <figure class="polaroid" style="--tilt: {{ $p.tilt | default "0deg" }}; --delay: {{ add 80 (mul $idx 75) }}ms;">
+                  <span class="tape" aria-hidden="true"></span>
+                  <div class="polaroid-img-wrap">
+                    <img src="{{ $thumb.RelPermalink }}" alt="{{ $p.caption }}" loading="lazy" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
+                  </div>
+                  <figcaption>{{ $p.caption }}</figcaption>
+                </figure>
+              {{- end -}}
+            {{- end -}}
+          </div>
+          {{- end }}
+        </div>
+      </section>
+    {{- end }}
+  </main>
+
+  <!-- Bottom-left Back Pill (shown whenever any branch is expanded) -->
+  <button type="button" class="back-pill" id="back-pill" data-action="home" aria-label="Back to tree" hidden>
+    <span aria-hidden="true">←</span>
+    <span>back</span>
+  </button>
+
+  <!-- Bottom-right Floating Ambient Audio Pill -->
+  <aside class="music-widget" aria-label="Ambient soundtrack player">
+    <div class="music-caption" aria-hidden="true">
+      <svg class="caption-arrow" viewBox="0 0 28 32" fill="none">
+        <path d="M22 4 C 11 4, 8 13, 10 26" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M5.5 21.5 L 10.2 27 L 14.5 21.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>maybe you'll know me better<br>if you listen to what i like!</span>
+    </div>
+    <div class="music-pill">
+      <button type="button" class="music-btn" id="music-toggle" aria-label="Play ambient audio" aria-pressed="false">
+        <svg class="icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4.2 2.8 L13.2 8 L4.2 13.2 Z"/>
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden>
+          <rect x="3.5" y="2.8" width="3.2" height="10.4" rx="0.8"/>
+          <rect x="9.3" y="2.8" width="3.2" height="10.4" rx="0.8"/>
+        </svg>
+      </button>
+      <span class="music-track" id="music-track">firefly meadow · ambient</span>
+      <span class="music-dot" aria-hidden="true"></span>
+      <button type="button" class="music-btn music-next" id="music-next" aria-label="Next track" title="Next track">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M2.6 3.4 L9.8 8 L2.6 12.6 Z"/>
+          <rect x="11.2" y="3.4" width="2.2" height="9.2" rx="0.6"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  {{- $js := resources.Get "js/home-print.js" | resources.Fingerprint -}}
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{{ if and .Params.math (not (.HasShortcode "katex")) }}
+  {{ $css := resources.Get "lib/katex/katex.min.css" | resources.Fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{ $library := slice (resources.Get "lib/katex/katex.min.js") (resources.Get "lib/katex/auto-render.min.js") | resources.Concat "js/learning-katex.bundle.js" | resources.Fingerprint }}
+  <script defer src="{{ $library.RelPermalink }}" integrity="{{ $library.Data.Integrity }}"></script>
+  {{ $renderer := resources.Get "js/learning-math.js" | resources.Fingerprint }}
+  <script defer src="{{ $renderer.RelPermalink }}" integrity="{{ $renderer.Data.Integrity }}"></script>
+  {{ range resources.Match "lib/katex/fonts/*" }}<!-- {{ .RelPermalink }} -->{{ end }}
+{{ end }}
