@@ -4,6 +4,7 @@
   const canvas = document.getElementById('sheet');
   if (!canvas) return;
 
+  document.body.classList.add('view-home');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------------------------------------------------------------------------

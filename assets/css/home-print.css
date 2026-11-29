@@ -18,16 +18,37 @@
 
 html,
 body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background-color: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-sans);
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  background-color: var(--paper) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 16px !important;
+  line-height: 1.5 !important;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Hide Blowfish chrome cleanly ONLY on the natochi homepage (this CSS never loads on other pages/layouts) */
+body > #the-top,
+body > header,
+body > .relative > footer,
+body > .relative > #main-content > section,
+body > .relative > #main-content > #scroll-to-top,
+#background-canvas {
+  display: none !important;
+}
+
+.natochi-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
 }
 
 body {

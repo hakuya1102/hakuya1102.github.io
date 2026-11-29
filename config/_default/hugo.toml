@@ -11,6 +11,9 @@ theme = "blowfish"
   tag = "tags"
 
 [params]
+  # Recommended pairing:
+  #   natochi style  -> colorScheme = "noir", defaultAppearance = "dark", autoSwitchAppearance = false
+  #   blowfish style -> colorScheme = "blowfish", defaultAppearance = "dark", autoSwitchAppearance = true
   colorScheme = "noir"
   defaultAppearance = "dark"
   autoSwitchAppearance = false
@@ -30,7 +33,10 @@ theme = "blowfish"
   ]
 
 [params.homepage]
-  layout = "hero"
+  # 1-line homepage switch:
+  #   "natochi" -> soaring foliage-bough tree homepage (branches configured in data/tree.yaml)
+  #   "hero" | "profile" | "card" | "background" | "page" -> native Blowfish v3.11 layouts
+  layout = "natochi"
   showRecent = true
   showRecentItems = 5
   showMoreLink = true

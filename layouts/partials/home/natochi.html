@@ -1,20 +1,6 @@
 {{- $tree := hugo.Data.tree -}}
 {{- $branches := $tree.branches -}}
-<!doctype html>
-<html lang="{{ site.Language.Lang | default "en" }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ .Site.Title }}</title>
-  <meta name="description" content="{{ .Site.Params.author.bio | default .Site.Title }}">
-  <link rel="icon" href="{{ "favicon.ico" | relURL }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
-  {{- $css := resources.Get "css/home-print.css" | resources.Fingerprint -}}
-  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-</head>
-<body class="view-home">
+<div class="natochi-root" id="natochi-root">
   <!-- Full-viewport printmaking canvas (WebGL paper-grain shader + Canvas 2D fallback) -->
   <canvas id="sheet" aria-label="{{ .Site.Title }} interactive navigation tree"></canvas>
 
@@ -22,11 +8,11 @@
   <div class="plate-frame" aria-hidden="true"></div>
 
   <!-- Quiet site mark -->
-  <header class="site-mark">
+  <div class="site-mark">
     <button type="button" class="site-mark-btn" data-action="home" aria-label="Return to tree">
       {{ $tree.site_mark | default .Site.Title }}
     </button>
-  </header>
+  </div>
 
   <!-- Data-driven root twig buttons positioned onto the procedural tree -->
   <nav class="twig-nav" aria-label="Tree branches">
@@ -54,10 +40,7 @@
     {{- end }}
   </nav>
 
-  <!-- =========================================================================
-       MODE 1: SOARING FOLIAGE-BOUGH SUBMENUS (natochi.cv `updates.` / `writing.` style!)
-       Each child link is pinned dynamically onto its blooming foliage cluster!
-       ========================================================================= -->
+  <!-- MODE 1: SOARING FOLIAGE-BOUGH SUBMENUS (natochi.cv `updates.` / `writing.` style) -->
   <div class="bough-stage" aria-live="polite">
     {{- range $branch := $branches -}}
       {{- $mode := $branch.mode | default "bough" -}}
@@ -74,7 +57,6 @@
           aria-label="{{ $branch.label }} sub-branches"
           aria-hidden="true"
         >
-          {{- /* 1. Auto-queried live Hugo posts (newest first — sit closest to the trunk like `jun 13`!) */ -}}
           {{- range first $maxPosts $branchPages.ByDate.Reverse }}
             <a
               class="bough-node bough-node-post"
@@ -90,7 +72,6 @@
             </a>
           {{- end }}
 
-          {{- /* 2. Configured submenu links from data/tree.yaml */ -}}
           {{- range $sub := ($branch.submenus | default slice) }}
             {{- $count := 0 -}}
             {{- if $sub.match -}}
@@ -121,10 +102,8 @@
     {{- end -}}
   </div>
 
-  <!-- =========================================================================
-       MODE 2: PANEL BRANCHES (natochi.cv `me` style — underground roots + Polaroids!)
-       ========================================================================= -->
-  <main class="panel-stage" aria-live="polite">
+  <!-- MODE 2: PANEL BRANCHES (natochi.cv `me` style — underground roots + Polaroids) -->
+  <div class="panel-stage" aria-live="polite">
     {{- range $branch := $branches -}}
       {{- $mode := $branch.mode | default "bough" -}}
       {{- if eq $mode "panel" -}}
@@ -169,7 +148,7 @@
                   <figure class="polaroid" style="--tilt: {{ $p.tilt | default "0deg" }}; --delay: {{ add 80 (mul $idx 75) }}ms;">
                     <span class="tape" aria-hidden="true"></span>
                     <div class="polaroid-img-wrap">
-                      <img src="{{ $thumb.RelPermalink }}" alt="{{ $p.caption }}" loading="lazy" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
+                      <img class="nozoom" src="{{ $thumb.RelPermalink }}" alt="{{ $p.caption }}" loading="lazy" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
                     </div>
                     <figcaption>{{ $p.caption }}</figcaption>
                   </figure>
@@ -181,9 +160,9 @@
         </section>
       {{- end -}}
     {{- end -}}
-  </main>
+  </div>
 
-  <!-- Bottom-left Back Pill (minimalist natochi.cv `←` pill) -->
+  <!-- Bottom-left minimal natochi.cv `←` Back Pill -->
   <button type="button" class="back-pill" id="back-pill" data-action="home" aria-label="Back to tree" title="Back (Esc)" hidden>
     <svg viewBox="0 0 20 14" fill="none" aria-hidden="true">
       <path d="M18 7 H3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -220,8 +199,7 @@
       </button>
     </div>
   </aside>
+</div>
 
-  {{- $js := resources.Get "js/home-print.js" | resources.Fingerprint -}}
-  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
-</body>
-</html>
+{{- $js := resources.Get "js/home-print.js" | resources.Fingerprint -}}
+<script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>

@@ -7,3 +7,10 @@
   <script defer src="{{ $renderer.RelPermalink }}" integrity="{{ $renderer.Data.Integrity }}"></script>
   {{ range resources.Match "lib/katex/fonts/*" }}<!-- {{ .RelPermalink }} -->{{ end }}
 {{ end }}
+{{- if and .IsHome (eq .Site.Params.homepage.layout "natochi") -}}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+JP:wght@400;500&display=swap" rel="stylesheet">
+  {{- $homeCss := resources.Get "css/home-print.css" | resources.Fingerprint -}}
+  <link rel="stylesheet" href="{{ $homeCss.RelPermalink }}" integrity="{{ $homeCss.Data.Integrity }}">
+{{- end -}}
