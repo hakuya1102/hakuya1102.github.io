@@ -2,10 +2,9 @@
   --paper: #28262a;
   --paper-deep: #1e1c20;
   --ink: #c2c5cd;
-  --ink-bright: #e4e6ec;
-  --ink-muted: #8a8d96;
+  --ink-bright: #e6e8ee;
+  --ink-muted: #8b8e98;
   --ink-faint: rgba(194, 197, 205, 0.22);
-  --ink-stem: rgba(194, 197, 205, 0.36);
   --pill-bg: #babdc5;
   --pill-fg: #242226;
   --font-sans: "Libre Franklin", "Noto Sans JP", system-ui, -apple-system, sans-serif;
@@ -97,17 +96,13 @@ body.is-expanded #sheet {
   outline: none;
 }
 
-/* Interactive twig labels attached to procedural branches */
+/* ==========================================================================
+   Root Twig Labels (active branch stays visible as underlined `label.`!)
+   ========================================================================== */
 .twig-nav {
   position: fixed;
   inset: 0;
-  z-index: 10;
-  pointer-events: none;
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-body.is-expanded .twig-nav {
-  opacity: 0;
+  z-index: 12;
   pointer-events: none;
 }
 
@@ -126,7 +121,10 @@ body.is-expanded .twig-nav {
   gap: 2px;
   padding: 6px 8px;
   transform: translateY(-50%);
-  transition: color 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  transition:
+    color 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.36s ease;
 }
 
 .twig-left {
@@ -141,12 +139,34 @@ body.is-expanded .twig-nav {
   text-align: left;
 }
 
+/* Non-active twigs fold away cleanly when ANY branch is expanded */
+body.is-expanded .twig-label:not(.is-active-bough) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Active bough root twig stays right on the tree as underlined `updates.` / `travel.` */
+.twig-label.is-active-bough {
+  color: var(--ink-bright);
+  opacity: 1;
+}
+
+.twig-label.is-active-bough .twig-text::after {
+  transform: scaleX(1);
+  opacity: 0.88;
+}
+
+.twig-label.is-active-bough .twig-hint {
+  opacity: 0 !important;
+}
+
 .twig-text {
   font-size: clamp(13.5px, 1.05vw, 15.5px);
   font-weight: 500;
   letter-spacing: 0.015em;
   text-transform: lowercase;
   position: relative;
+  white-space: nowrap;
 }
 
 .twig-text::after {
@@ -154,13 +174,13 @@ body.is-expanded .twig-nav {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
-  height: 1px;
+  bottom: -3px;
+  height: 1.5px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left center;
-  opacity: 0.72;
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.75;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .twig-left .twig-text::after {
@@ -193,18 +213,143 @@ body.is-expanded .twig-nav {
   transform: translateY(0);
 }
 
-.twig-left:hover {
+body.view-home .twig-left:hover {
   transform: translate(calc(-100% - 4px), -50%);
 }
 
-.twig-right:hover {
+body.view-home .twig-right:hover {
   transform: translate(4px, -50%);
 }
 
 /* ==========================================================================
-   Expandable Data-Driven Branch Panels (works identically for ANY branch!)
+   MODE 1: SOARING BOUGH NODES (labels pinned directly to foliage clusters!)
    ========================================================================== */
-.branch-stage {
+.bough-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.bough-nodes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.bough-nodes.is-active {
+  visibility: visible;
+}
+
+.bough-node {
+  position: absolute;
+  pointer-events: none;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 8px;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: 0;
+  transition: color 0.2s ease, opacity 0.24s ease;
+  max-width: 240px;
+}
+
+.bough-nodes.is-active .bough-node.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.bough-node.align-left {
+  transform: translate(0, -50%);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.bough-node.align-right {
+  transform: translate(-100%, -50%);
+  align-items: flex-end;
+  text-align: right;
+}
+
+.bough-node.align-above {
+  transform: translate(-50%, -100%);
+  align-items: center;
+  text-align: center;
+}
+
+.bough-node.align-below {
+  transform: translate(-50%, 0);
+  align-items: center;
+  text-align: center;
+}
+
+.bough-node-text {
+  font-size: clamp(13px, 1vw, 14.5px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  text-transform: lowercase;
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 230px;
+  text-shadow: 0 1px 10px rgba(20, 18, 22, 0.9);
+}
+
+.bough-node-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0.8;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bough-node.align-right .bough-node-text::after {
+  transform-origin: right center;
+}
+
+.bough-node-meta {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  text-shadow: 0 1px 8px rgba(20, 18, 22, 0.92);
+}
+
+.bough-node:hover,
+.bough-node:focus-visible {
+  color: var(--ink-bright);
+  outline: none;
+  z-index: 5;
+}
+
+.bough-node:hover .bough-node-text::after,
+.bough-node:focus-visible .bough-node-text::after {
+  transform: scaleX(1);
+}
+
+.bough-node:hover .bough-node-meta,
+.bough-node:focus-visible .bough-node-meta {
+  opacity: 0.92;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   MODE 2: PANEL BRANCHES (`me` — underground roots + Polaroids!)
+   ========================================================================== */
+.panel-stage {
   position: fixed;
   inset: 0;
   z-index: 12;
@@ -227,16 +372,14 @@ body.is-expanded .twig-nav {
   visibility: visible;
 }
 
-/* Left-side branch -> tree glides right -> panel opens cleanly on left */
-.branch-from-left {
-  justify-content: flex-start;
-  padding: 58px clamp(28px, 34vw, 480px) 92px clamp(28px, 7.5vw, 112px);
-}
-
-/* Right-side branch -> tree glides left -> panel opens cleanly on right */
 .branch-from-right {
   justify-content: flex-end;
   padding: 58px clamp(28px, 5vw, 76px) 92px clamp(28px, 31vw, 430px);
+}
+
+.branch-from-left {
+  justify-content: flex-start;
+  padding: 58px clamp(28px, 34vw, 480px) 92px clamp(28px, 7.5vw, 112px);
 }
 
 .branch-layout {
@@ -250,21 +393,17 @@ body.is-expanded .twig-nav {
 }
 
 .branch-panel.has-photos .branch-layout {
-  width: min(920px, 100%);
-  grid-template-columns: minmax(290px, 1fr) minmax(240px, 330px);
+  width: min(900px, 100%);
+  grid-template-columns: minmax(270px, 1fr) minmax(240px, 330px);
   gap: clamp(28px, 4vw, 56px);
 }
 
-.branch-panel.photos-2 .branch-layout {
-  grid-template-columns: minmax(320px, 1fr) minmax(190px, 230px);
-}
-
 .branch-from-left .branch-layout {
-  transform: translateX(-28px);
+  transform: translateX(-26px);
 }
 
 .branch-from-right .branch-layout {
-  transform: translateX(28px);
+  transform: translateX(26px);
 }
 
 .branch-panel.is-active .branch-layout {
@@ -272,17 +411,17 @@ body.is-expanded .twig-nav {
 }
 
 .branch-eyebrow {
-  margin: 0 0 10px;
-  font-size: 12.5px;
+  margin: 0 0 14px;
+  font-size: 13px;
   color: var(--ink-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: lowercase;
 }
 
 .branch-lead {
   margin: 0 0 14px;
-  font-size: clamp(18px, 1.7vw, 22px);
-  line-height: 1.62;
+  font-size: clamp(18px, 1.75vw, 22px);
+  line-height: 1.65;
   font-weight: 400;
   color: var(--ink-bright);
   text-transform: lowercase;
@@ -293,296 +432,45 @@ body.is-expanded .twig-nav {
 }
 
 .branch-summary {
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   font-size: 14.5px;
-  line-height: 1.72;
+  line-height: 1.75;
   color: var(--ink);
   text-transform: lowercase;
 }
 
-/* ==========================================================================
-   Botanical Submenus (sprouting sub-branches with staggered ink cascade!)
-   ========================================================================== */
-.submenu-tree {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-left: 14px;
-  margin-bottom: 24px;
-}
-
-/* Vertical delicate stem linking sub-branches */
-.submenu-tree::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: var(--ink-stem);
-  transform: scaleY(0);
-  transform-origin: top center;
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
-}
-
-.branch-panel.is-active .submenu-tree::before {
-  transform: scaleY(1);
-}
-
-.submenu-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 7px 6px 7px 0;
-  color: var(--ink);
-  text-decoration: none;
-  opacity: 0;
-  transform: translateX(-12px);
-  transition:
-    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
-    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
-    color 0.2s ease;
-}
-
-.branch-panel.is-active .submenu-item {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-/* Horizontal sprouting ink offshoot per submenu item */
-.submenu-stem {
-  flex-shrink: 0;
-  width: 18px;
-  height: 1px;
-  background: var(--ink-stem);
-  position: relative;
-  margin-left: -14px;
-  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
-}
-
-.submenu-stem::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -1.5px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--ink-muted);
-  transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.submenu-item:hover,
-.submenu-item:focus-visible {
-  color: var(--ink-bright);
-  outline: none;
-}
-
-.submenu-item:hover .submenu-stem,
-.submenu-item:focus-visible .submenu-stem {
-  width: 28px;
-  background: var(--ink-bright);
-}
-
-.submenu-item:hover .submenu-stem::after,
-.submenu-item:focus-visible .submenu-stem::after {
-  background: var(--ink-bright);
-  transform: scale(1.25);
-}
-
-.submenu-content {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.submenu-label {
-  font-size: 14.5px;
-  font-weight: 500;
-  text-transform: lowercase;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.submenu-count {
-  font-style: normal;
-  font-size: 10.5px;
-  line-height: 1;
-  padding: 2px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--ink-stem);
-  color: var(--ink-muted);
-}
-
-.submenu-hint {
-  font-size: 12px;
-  color: var(--ink-muted);
-  text-transform: lowercase;
-  opacity: 0.78;
-  transition: opacity 0.2s ease;
-}
-
-.submenu-item:hover .submenu-hint {
-  opacity: 1;
-}
-
-/* ==========================================================================
-   Auto-Populated Hugo Posts List & Inline Section Filter Chips
-   ========================================================================== */
-.branch-posts-wrap {
-  margin-top: 6px;
-}
-
-.filter-bar {
+.panel-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.filter-chip {
-  appearance: none;
-  border: 1px solid var(--ink-faint);
-  background: transparent;
-  color: var(--ink-muted);
-  border-radius: 999px;
-  padding: 4px 11px;
-  font: 500 11.5px/1.2 var(--font-sans);
-  text-transform: lowercase;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
-}
-
-.filter-chip span {
-  opacity: 0.65;
-  font-size: 10.5px;
-}
-
-.filter-chip:hover,
-.filter-chip:focus-visible {
-  border-color: rgba(194, 197, 205, 0.55);
-  color: var(--ink-bright);
-  outline: none;
-}
-
-.filter-chip.is-selected {
-  background: var(--pill-bg);
-  border-color: var(--pill-bg);
-  color: var(--pill-fg);
-}
-
-.writing-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--ink-faint);
-  max-height: 36vh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink-faint) transparent;
-}
-
-.writing-list li {
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 0.4s ease var(--stagger, 120ms),
-    transform 0.4s ease var(--stagger, 120ms);
-}
-
-.branch-panel.is-active .writing-list li {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.writing-list li[hidden] {
-  display: none;
-}
-
-.writing-item {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 11px 4px;
-  border-bottom: 1px solid var(--ink-faint);
-  color: var(--ink);
-  text-decoration: none;
-  transition: color 0.2s ease, padding-left 0.22s ease, border-color 0.2s ease;
-}
-
-.writing-item:hover,
-.writing-item:focus-visible {
-  color: var(--ink-bright);
-  padding-left: 8px;
-  border-bottom-color: rgba(194, 197, 205, 0.45);
-  outline: none;
-}
-
-.writing-title {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.draft-badge {
-  font-style: normal;
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  border: 1px solid rgba(194, 197, 205, 0.35);
-  color: var(--ink-muted);
-  text-transform: lowercase;
-}
-
-.writing-meta {
-  display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 11.5px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.writing-section {
-  text-transform: lowercase;
-  opacity: 0.78;
-}
-
-.writing-empty {
-  padding: 16px 4px;
-  color: var(--ink-muted);
   font-size: 13.5px;
   text-transform: lowercase;
 }
 
-/* ==========================================================================
-   Tilted, Taped Monochrome Polaroids (blooms into full color on hover!)
-   ========================================================================== */
+.panel-links a {
+  color: var(--ink-bright);
+  text-decoration: underline;
+  text-decoration-color: rgba(194, 197, 205, 0.45);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.panel-links a:hover {
+  text-decoration-color: var(--ink-bright);
+}
+
+.panel-links .dot {
+  color: var(--ink-muted);
+  opacity: 0.55;
+}
+
+/* Tilted, taped monochrome Polaroids (reveal color on hover!) */
 .polaroid-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(120px, 1fr));
   gap: 18px 16px;
   align-items: start;
-}
-
-.polaroid-count-1,
-.polaroid-count-2 {
-  grid-template-columns: minmax(150px, 195px);
-  justify-content: center;
-  gap: 20px;
 }
 
 .polaroid {
@@ -661,26 +549,31 @@ body.is-expanded .twig-nav {
   text-overflow: ellipsis;
 }
 
-/* Bottom-left Back Pill */
+/* Bottom-left minimal natochi.cv `←` Back Pill */
 .back-pill {
   position: fixed;
   left: 28px;
-  bottom: 24px;
+  bottom: 22px;
   z-index: 20;
   appearance: none;
   border: none;
   background: var(--pill-bg);
   color: var(--pill-fg);
   border-radius: 999px;
-  padding: 8px 16px;
-  font: 600 12.5px/1 var(--font-sans);
-  letter-spacing: 0.02em;
+  width: 46px;
+  height: 30px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
   cursor: pointer;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
   transition: transform 0.22s ease, background-color 0.2s ease;
+}
+
+.back-pill svg {
+  width: 18px;
+  height: 13px;
 }
 
 .back-pill[hidden] {
@@ -721,8 +614,10 @@ body.is-expanded .twig-nav {
   transition: opacity 0.35s ease;
 }
 
+/* Just like natochi.cv, hide the helper caption whenever a branch is open */
+body.is-expanded .music-caption,
 body.is-playing .music-caption {
-  opacity: 0.42;
+  opacity: 0;
 }
 
 .caption-arrow {
@@ -817,7 +712,7 @@ body.is-playing .music-dot {
 }
 
 /* Responsive (mobile & tablet) */
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .branch-from-left,
   .branch-from-right {
     justify-content: center;
@@ -828,16 +723,22 @@ body.is-playing .music-dot {
     backdrop-filter: blur(4px);
   }
 
-  .branch-panel.has-photos .branch-layout,
-  .branch-panel.photos-2 .branch-layout {
+  .branch-panel.has-photos .branch-layout {
     grid-template-columns: 1fr;
     gap: 28px;
   }
 
-  .polaroid-grid,
-  .polaroid-count-2 {
-    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  .polaroid-grid {
     max-width: 340px;
+  }
+
+  .bough-node {
+    max-width: 175px;
+  }
+
+  .bough-node-text {
+    max-width: 165px;
+    font-size: 12.5px;
   }
 
   .music-caption {
