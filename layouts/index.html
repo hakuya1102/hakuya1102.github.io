@@ -28,10 +28,11 @@
     </button>
   </header>
 
-  <!-- Data-driven twig buttons positioned dynamically onto the procedural tree -->
+  <!-- Data-driven root twig buttons positioned onto the procedural tree -->
   <nav class="twig-nav" aria-label="Tree branches">
     {{- range $branches }}
       {{- $side := .side | default "left" -}}
+      {{- $mode := .mode | default "bough" -}}
       <button
         type="button"
         class="twig-label twig-{{ $side }}"
@@ -39,9 +40,11 @@
         data-branch="{{ .id }}"
         data-side="{{ $side }}"
         data-height="{{ .height | default 0.6 }}"
+        data-mode="{{ $mode }}"
         data-roots="{{ if .roots }}true{{ else }}false{{ end }}"
+        data-label="{{ .label }}"
         aria-expanded="false"
-        aria-controls="panel-{{ .id }}"
+        aria-controls="branch-nodes-{{ .id }}"
       >
         <span class="twig-text">{{ .label }}</span>
         {{- with .hint }}
@@ -51,134 +54,141 @@
     {{- end }}
   </nav>
 
-  <!-- Data-driven expandable branch panels (one per branch in data/tree.yaml) -->
-  <main class="branch-stage" aria-live="polite">
+  <!-- =========================================================================
+       MODE 1: SOARING FOLIAGE-BOUGH SUBMENUS (natochi.cv `updates.` / `writing.` style!)
+       Each child link is pinned dynamically onto its blooming foliage cluster!
+       ========================================================================= -->
+  <div class="bough-stage" aria-live="polite">
     {{- range $branch := $branches -}}
-      {{- $side := $branch.side | default "left" -}}
-      {{- $hasPhotos := gt (len ($branch.photos | default slice)) 0 -}}
-      {{- $photoCount := len ($branch.photos | default slice) -}}
-      {{- $branchPages := slice -}}
-      {{- if $branch.sections -}}
-        {{- $branchPages = where site.RegularPages "Section" "in" $branch.sections -}}
-      {{- end -}}
-      {{- $maxPosts := $branch.max_posts | default 6 -}}
+      {{- $mode := $branch.mode | default "bough" -}}
+      {{- if eq $mode "bough" -}}
+        {{- $branchPages := slice -}}
+        {{- if $branch.sections -}}
+          {{- $branchPages = where site.RegularPages "Section" "in" $branch.sections -}}
+        {{- end -}}
+        {{- $maxPosts := $branch.max_posts | default 5 -}}
+        <nav
+          class="bough-nodes"
+          id="branch-nodes-{{ $branch.id }}"
+          data-bough-for="{{ $branch.id }}"
+          aria-label="{{ $branch.label }} sub-branches"
+          aria-hidden="true"
+        >
+          {{- /* 1. Auto-queried live Hugo posts (newest first — sit closest to the trunk like `jun 13`!) */ -}}
+          {{- range first $maxPosts $branchPages.ByDate.Reverse }}
+            <a
+              class="bough-node bough-node-post"
+              href="{{ .RelPermalink }}"
+              data-transition="blowfish"
+              data-full-text="{{ .Title }}"
+            >
+              <span class="bough-node-text"></span>
+              <span class="bough-node-meta">
+                {{- .Date.Format "2006·01·02" -}}
+                {{- if .Draft }} · draft{{ end -}}
+              </span>
+            </a>
+          {{- end }}
 
-      <section
-        class="branch-panel branch-from-{{ $side }}{{ if $hasPhotos }} has-photos photos-{{ $photoCount }}{{ end }}"
-        id="panel-{{ $branch.id }}"
-        data-panel="{{ $branch.id }}"
-        aria-hidden="true"
-      >
-        <div class="branch-layout">
-          <div class="branch-main">
-            {{- with $branch.eyebrow }}
-            <p class="branch-eyebrow">{{ . }}</p>
-            {{- end }}
-
-            {{- with $branch.lead }}
-            <p class="branch-lead">{{ . | safeHTML }}</p>
-            {{- end }}
-
-            {{- with $branch.summary }}
-            <p class="branch-summary">{{ . }}</p>
-            {{- end }}
-
-            <!-- Botanical Sub-Branches (replicable submenus from data/tree.yaml) -->
-            {{- with $branch.submenus }}
-            <nav class="submenu-tree" aria-label="{{ $branch.label }} submenu">
-              {{- range $idx, $sub := . }}
-                {{- $count := 0 -}}
-                {{- if $sub.match -}}
-                  {{- range site.RegularPages -}}
-                    {{- if hasPrefix .RelPermalink $sub.match -}}
-                      {{- $count = add $count 1 -}}
-                    {{- end -}}
-                  {{- end -}}
+          {{- /* 2. Configured submenu links from data/tree.yaml */ -}}
+          {{- range $sub := ($branch.submenus | default slice) }}
+            {{- $count := 0 -}}
+            {{- if $sub.match -}}
+              {{- range site.RegularPages -}}
+                {{- if hasPrefix .RelPermalink $sub.match -}}
+                  {{- $count = add $count 1 -}}
                 {{- end -}}
-                <a
-                  class="submenu-item"
-                  style="--stagger: {{ mul $idx 55 }}ms;"
-                  href="{{ if $sub.external }}{{ $sub.url }}{{ else if hasPrefix $sub.url "mailto:" }}{{ $sub.url }}{{ else }}{{ $sub.url | relURL }}{{ end }}"
-                  {{ if $sub.external }}target="_blank" rel="noopener"{{ else if not (hasPrefix $sub.url "mailto:") }}data-transition="blowfish"{{ end }}
-                >
-                  <span class="submenu-stem" aria-hidden="true"></span>
-                  <span class="submenu-content">
-                    <span class="submenu-label">
-                      {{ $sub.label }}
-                      {{- if gt $count 0 }}<em class="submenu-count">{{ $count }}</em>{{ end }}
-                    </span>
-                    {{- with $sub.hint }}
-                    <span class="submenu-hint">{{ . }}</span>
-                    {{- end }}
-                  </span>
-                </a>
+              {{- end -}}
+            {{- end -}}
+            <a
+              class="bough-node bough-node-menu"
+              href="{{ if $sub.external }}{{ $sub.url }}{{ else if hasPrefix $sub.url "mailto:" }}{{ $sub.url }}{{ else }}{{ $sub.url | relURL }}{{ end }}"
+              {{ if $sub.external }}target="_blank" rel="noopener"{{ else if not (hasPrefix $sub.url "mailto:") }}data-transition="blowfish"{{ end }}
+              data-full-text="{{ $sub.label }}"
+            >
+              <span class="bough-node-text"></span>
+              {{- if or $sub.hint (gt $count 0) }}
+              <span class="bough-node-meta">
+                {{- if gt $count 0 }}{{ $count }} {{ if eq $count 1 }}post{{ else }}posts{{ end }}{{ end -}}
+                {{- if and (gt $count 0) $sub.hint }} · {{ end -}}
+                {{- with $sub.hint }}{{ . }}{{ end -}}
+              </span>
               {{- end }}
-            </nav>
-            {{- end }}
+            </a>
+          {{- end }}
+        </nav>
+      {{- end -}}
+    {{- end -}}
+  </div>
 
-            <!-- Auto-populated live Hugo posts for this branch -->
-            {{- if $branch.sections }}
-            <div class="branch-posts-wrap">
-              {{- if and $branch.filterable (gt (len $branchPages) 0) }}
-              <div class="filter-bar" role="tablist" aria-label="Filter entries by section">
-                <button type="button" class="filter-chip is-selected" data-filter="all" role="tab" aria-selected="true">all</button>
-                {{- range $sec := $branch.sections -}}
-                  {{- $secCount := len (where $branchPages "Section" $sec) -}}
-                  {{- if gt $secCount 0 }}
-                  <button type="button" class="filter-chip" data-filter="{{ $sec }}" role="tab" aria-selected="false">{{ $sec }} <span>{{ $secCount }}</span></button>
-                  {{- end -}}
-                {{- end }}
-              </div>
+  <!-- =========================================================================
+       MODE 2: PANEL BRANCHES (natochi.cv `me` style — underground roots + Polaroids!)
+       ========================================================================= -->
+  <main class="panel-stage" aria-live="polite">
+    {{- range $branch := $branches -}}
+      {{- $mode := $branch.mode | default "bough" -}}
+      {{- if eq $mode "panel" -}}
+        {{- $side := $branch.side | default "right" -}}
+        {{- $hasPhotos := gt (len ($branch.photos | default slice)) 0 -}}
+        {{- $photoCount := len ($branch.photos | default slice) -}}
+        <section
+          class="branch-panel branch-from-{{ $side }}{{ if $hasPhotos }} has-photos photos-{{ $photoCount }}{{ end }}"
+          id="branch-nodes-{{ $branch.id }}"
+          data-panel="{{ $branch.id }}"
+          aria-hidden="true"
+        >
+          <div class="branch-layout">
+            <div class="branch-main">
+              {{- with $branch.eyebrow }}
+              <p class="branch-eyebrow">{{ . }}</p>
               {{- end }}
-
-              <ul class="writing-list">
-                {{- range $idx, $p := first $maxPosts $branchPages.ByDate.Reverse }}
-                <li data-entry-section="{{ $p.Section }}" style="--stagger: {{ add 120 (mul $idx 45) }}ms;">
-                  <a class="writing-item" href="{{ $p.RelPermalink }}" data-transition="blowfish">
-                    <span class="writing-title">
-                      {{ $p.Title }}
-                      {{- if $p.Draft }}<em class="draft-badge">draft</em>{{ end }}
-                    </span>
-                    <span class="writing-meta">
-                      <span class="writing-section">{{ $p.Section }}</span>
-                      <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006 · 01 · 02" }}</time>
-                    </span>
-                  </a>
-                </li>
-                {{- else }}
-                <li class="writing-empty">no entries in this branch yet — drop a markdown post under content/ to grow it here.</li>
+              {{- with $branch.lead }}
+              <p class="branch-lead">{{ . | safeHTML }}</p>
+              {{- end }}
+              {{- with $branch.summary }}
+              <p class="branch-summary">{{ . }}</p>
+              {{- end }}
+              {{- with $branch.submenus }}
+              <nav class="panel-links" aria-label="{{ $branch.label }} links">
+                {{- range $idx, $sub := . }}
+                  {{- if gt $idx 0 }}<span class="dot" aria-hidden="true">·</span>{{ end }}
+                  <a
+                    href="{{ if $sub.external }}{{ $sub.url }}{{ else if hasPrefix $sub.url "mailto:" }}{{ $sub.url }}{{ else }}{{ $sub.url | relURL }}{{ end }}"
+                    {{ if $sub.external }}target="_blank" rel="noopener"{{ else if not (hasPrefix $sub.url "mailto:") }}data-transition="blowfish"{{ end }}
+                  >{{ $sub.label }}</a>
                 {{- end }}
-              </ul>
+              </nav>
+              {{- end }}
+            </div>
+
+            {{- if $hasPhotos }}
+            <div class="polaroid-grid polaroid-count-{{ $photoCount }}" aria-label="{{ $branch.label }} snapshots">
+              {{- range $idx, $p := $branch.photos -}}
+                {{- with resources.Get $p.path -}}
+                  {{- $thumb := .Fill "360x420 Center webp q84" -}}
+                  <figure class="polaroid" style="--tilt: {{ $p.tilt | default "0deg" }}; --delay: {{ add 80 (mul $idx 75) }}ms;">
+                    <span class="tape" aria-hidden="true"></span>
+                    <div class="polaroid-img-wrap">
+                      <img src="{{ $thumb.RelPermalink }}" alt="{{ $p.caption }}" loading="lazy" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
+                    </div>
+                    <figcaption>{{ $p.caption }}</figcaption>
+                  </figure>
+                {{- end -}}
+              {{- end -}}
             </div>
             {{- end }}
           </div>
-
-          <!-- Optional taped Polaroid collage (monochrome at rest, full color on hover) -->
-          {{- if $hasPhotos }}
-          <div class="polaroid-grid polaroid-count-{{ $photoCount }}" aria-label="{{ $branch.label }} snapshots">
-            {{- range $idx, $p := $branch.photos -}}
-              {{- with resources.Get $p.path -}}
-                {{- $thumb := .Fill "360x420 Center webp q84" -}}
-                <figure class="polaroid" style="--tilt: {{ $p.tilt | default "0deg" }}; --delay: {{ add 80 (mul $idx 75) }}ms;">
-                  <span class="tape" aria-hidden="true"></span>
-                  <div class="polaroid-img-wrap">
-                    <img src="{{ $thumb.RelPermalink }}" alt="{{ $p.caption }}" loading="lazy" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}">
-                  </div>
-                  <figcaption>{{ $p.caption }}</figcaption>
-                </figure>
-              {{- end -}}
-            {{- end -}}
-          </div>
-          {{- end }}
-        </div>
-      </section>
-    {{- end }}
+        </section>
+      {{- end -}}
+    {{- end -}}
   </main>
 
-  <!-- Bottom-left Back Pill (shown whenever any branch is expanded) -->
-  <button type="button" class="back-pill" id="back-pill" data-action="home" aria-label="Back to tree" hidden>
-    <span aria-hidden="true">←</span>
-    <span>back</span>
+  <!-- Bottom-left Back Pill (minimalist natochi.cv `←` pill) -->
+  <button type="button" class="back-pill" id="back-pill" data-action="home" aria-label="Back to tree" title="Back (Esc)" hidden>
+    <svg viewBox="0 0 20 14" fill="none" aria-hidden="true">
+      <path d="M18 7 H3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M8.5 2.2 L3 7 L8.5 11.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
   </button>
 
   <!-- Bottom-right Floating Ambient Audio Pill -->

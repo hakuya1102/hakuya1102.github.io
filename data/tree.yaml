@@ -3,12 +3,16 @@
 #
 # HOW TO ADD OR EDIT A BRANCH (zero HTML/JS/CSS changes needed!):
 #   1. Copy any block under `branches:` below.
-#   2. Give it a unique `id`, `label`, `side` (left | right), and `height` (0.30..0.88).
-#   3. Add any combination of:
-#        - `submenus:`  -> clickable sub-branches (link to Blowfish pages)
-#        - `sections:`  -> auto-pulls latest Hugo posts from those content/ folders
-#        - `photos:`    -> auto-generates tilted WebP Polaroids from assets/
-#        - `roots: true`-> lifts the soil horizon to reveal underground roots
+#   2. Choose `mode`:
+#        - `bough` (default): natochi.cv `updates.` / `writing.` style —
+#            camera pans up & outward into open sky, a curving bough grows from
+#            the clicked branch, blooming stippled foliage tufts & typing out
+#            each submenu/post directly along the bough!
+#        - `panel`: natochi.cv `me` style —
+#            camera pans aside & lifts soil (`roots: true`) to reveal bio, links,
+#            and tilted Polaroid snapshots.
+#   3. Add `submenus:` and/or `sections:` (Hugo automatically appends published
+#      posts from those content/ folders as blooming foliage nodes!).
 # ==============================================================================
 
 site_mark: "はくやのひみつきち"
@@ -18,71 +22,57 @@ branches:
     label: "study notes"
     hint: "llm, pytorch & math"
     side: left
-    height: 0.84
-    eyebrow: "branch 01 · study & lab notes"
-    summary: "building language models from scratch, pytorch experiments, and math derivations."
+    height: 0.78
+    mode: bough
     sections: ["learning"]
-    max_posts: 6
+    max_posts: 4
     submenus:
       - label: "llm from scratch"
         hint: "raschka book · cuda lab"
         url: "/learning/llm/"
         match: "/learning/llm/"
-      - label: "all study notes →"
-        hint: "open full blowfish section"
+      - label: "all study notes"
+        hint: "blowfish archive"
         url: "/learning/"
-      - label: "browse by tags"
-        hint: "pytorch, math, papers"
+      - label: "tags"
+        hint: "pytorch, math & papers"
         url: "/tags/"
 
   - id: travel
     label: "travel"
     hint: "trips, photos & reviews"
     side: right
-    height: 0.74
-    eyebrow: "branch 02 · travel & reviews"
-    summary: "city walks, photo-heavy tourism reviews, food finds, and notes from the road."
+    height: 0.72
+    mode: bough
     sections: ["travel", "posts"]
-    max_posts: 6
+    max_posts: 5
     submenus:
-      - label: "travel reviews →"
-        hint: "open blowfish card view"
+      - label: "travel reviews"
+        hint: "photo card view"
         url: "/travel/"
         match: "/travel/"
-      - label: "general posts"
-        hint: "everyday notes & logs"
+      - label: "all posts"
+        hint: "everyday notes & trips"
         url: "/posts/"
         match: "/posts/"
-      - label: "browse by tags"
-        hint: "cities, countries & themes"
+      - label: "tags"
+        hint: "cities & themes"
         url: "/tags/"
       - label: "categories"
-        hint: "travel, study & more"
+        hint: "collections"
         url: "/categories/"
-    photos:
-      - path: "img/hiro3.jpg"
-        caption: "coastal breeze"
-        tilt: "-3.5deg"
-      - path: "img/kotone.jpg"
-        caption: "sunny detour"
-        tilt: "3.2deg"
 
   - id: writing
     label: "writing"
-    hint: "all recent entries"
+    hint: "recent entries"
     side: left
     height: 0.56
-    eyebrow: "branch 03 · recent writing"
-    summary: "chronological stream across every branch — filter here or click any entry to read."
+    mode: bough
     sections: ["travel", "learning", "posts"]
-    max_posts: 10
-    filterable: true
+    max_posts: 6
     submenus:
-      - label: "travel reviews →"
-        url: "/travel/"
-      - label: "study notes →"
-        url: "/learning/"
-      - label: "all posts →"
+      - label: "all writing →"
+        hint: "full archive"
         url: "/posts/"
 
   - id: me
@@ -90,10 +80,11 @@ branches:
     hint: "hakuya · about & links"
     side: right
     height: 0.43
+    mode: panel
     roots: true
     eyebrow: "hi, welcome to はくやのひみつきち."
     lead: "i'm <strong>はくや</strong> — learning large language models from scratch, wandering through new cities, and keeping quiet field notes here."
-    summary: "every branch on this tree unfolds into its own submenu, leading straight into the full hugo + blowfish reader inside."
+    summary: "each branch on this tree blooms directly into its own sub-bough, leading straight into the full hugo + blowfish reader inside."
     submenus:
       - label: "github"
         hint: "code & llm-lab"

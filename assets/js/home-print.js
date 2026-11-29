@@ -7,7 +7,7 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------------------------------------------------------------------------
-  // 1. Deterministic PRNG (Mulberry32) so the botanical etching is balanced
+  // 1. Deterministic PRNG (Mulberry32)
   // ---------------------------------------------------------------------------
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -20,33 +20,94 @@
     };
   }
 
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  }
+
+  function easeOutBack(t) {
+    const x = clamp(t, 0, 1);
+    const c1 = 1.25;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  }
+
+  // Quadratic Bezier point & tangent
+  function quadPt(p0, p1, p2, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x,
+      y: u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y,
+    };
+  }
+
+  function quadTan(p0, p1, p2, t) {
+    const dx = 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+    const dy = 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: dx / len, y: dy / len };
+  }
+
   // ---------------------------------------------------------------------------
   // 2. Dynamic Branch Discovery (reads ALL branches defined in data/tree.yaml!)
   // ---------------------------------------------------------------------------
   const branchDefs = Array.from(document.querySelectorAll('.twig-label[data-branch]')).map((el) => {
     const id = el.getAttribute('data-branch');
     const side = el.getAttribute('data-side') === 'right' ? 'right' : 'left';
-    const height = Math.min(0.90, Math.max(0.28, parseFloat(el.getAttribute('data-height')) || 0.6));
+    const height = clamp(parseFloat(el.getAttribute('data-height')) || 0.6, 0.28, 0.90);
+    const mode = el.getAttribute('data-mode') === 'panel' ? 'panel' : 'bough';
     const roots = el.getAttribute('data-roots') === 'true';
+    const baseLabel = el.getAttribute('data-label') || el.textContent.trim();
+    const textSpan = el.querySelector('.twig-text');
+
+    const boughContainer = document.querySelector(`.bough-nodes[data-bough-for="${id}"]`);
+    const nodeEls = boughContainer ? Array.from(boughContainer.querySelectorAll('.bough-node')) : [];
+    const nodes = nodeEls.map((nodeEl, idx) => ({
+      el: nodeEl,
+      textEl: nodeEl.querySelector('.bough-node-text'),
+      fullText: (nodeEl.getAttribute('data-full-text') || '').trim(),
+      index: idx,
+      hovered: false,
+      lastTypedLen: -1,
+    }));
+
     const panelEl = document.querySelector(`.branch-panel[data-panel="${id}"]`);
-    return { id, side, height, roots, twigEl: el, panelEl, expandProgress: 0 };
+
+    return {
+      id,
+      side,
+      height,
+      mode,
+      roots,
+      baseLabel,
+      twigEl: el,
+      textSpan,
+      boughContainer,
+      nodes,
+      panelEl,
+      // Smooth 0..1 bough growth progress (driven independently per branch so
+      // clicking back smoothly retracts the foliage tufts from tip to base!)
+      growProgress: 0,
+      boughGeom: null,
+    };
   });
 
   const branchById = Object.fromEntries(branchDefs.map((b) => [b.id, b]));
 
-  let activeBranchId = null; // null = full tree home view
+  let activeBranchId = null;
   let hoveredBranchId = null;
 
-  const camera = {
-    x: 0,
-    y: 0,
-    targetX: 0,
-    targetY: 0,
-  };
-
+  const camera = { x: 0, y: 0, targetX: 0, targetY: 0 };
   const backPill = document.getElementById('back-pill');
 
   function setBranch(nextId, updateHash = true) {
+    // Clicking the already-active bough root label toggles cleanly back home
+    if (nextId && nextId === activeBranchId) {
+      nextId = null;
+    }
     const validId = nextId && branchById[nextId] ? nextId : null;
     activeBranchId = validId;
 
@@ -56,6 +117,19 @@
     branchDefs.forEach((b) => {
       const isActive = b.id === validId;
       b.twigEl.setAttribute('aria-expanded', String(isActive));
+
+      // natochi.cv signature: clicked bough label becomes underlined `updates.` / `travel.`
+      const keepTwigVisible = isActive && b.mode === 'bough';
+      b.twigEl.classList.toggle('is-active-bough', keepTwigVisible);
+      if (b.textSpan) {
+        b.textSpan.textContent = keepTwigVisible ? `${b.baseLabel}.` : b.baseLabel;
+      }
+
+      if (b.boughContainer) {
+        b.boughContainer.classList.toggle('is-active', isActive);
+        b.boughContainer.setAttribute('aria-hidden', String(!isActive));
+      }
+
       if (b.panelEl) {
         b.panelEl.classList.toggle('is-active', isActive);
         b.panelEl.setAttribute('aria-hidden', String(!isActive));
@@ -88,44 +162,58 @@
       return;
     }
 
-    const isMobile = w < 960;
-    if (active.side === 'right') {
-      // Push tree smoothly left so the right-side submenu & extended twig have clean breathing room
-      camera.targetX = -w * (isMobile ? 0.14 : 0.27);
-    } else {
-      // Push tree smoothly right so the left-side submenu unfurls
-      camera.targetX = w * (isMobile ? 0.18 : 0.37);
-    }
+    const isMobile = w < 900;
 
-    if (active.roots) {
-      // Lift horizon to reveal branching underground roots
-      camera.targetY = -h * 0.125;
+    if (active.mode === 'bough') {
+      // natochi.cv `updates.` / `writing.` camera movement:
+      // Pan UP & OUTWARD into open sky -> main tree shifts aside & downward!
+      const count = Math.max(1, active.nodes.length);
+      const liftFactor = count >= 4 ? 0.16 : 0.10;
+      camera.targetY = h * liftFactor; // shifts tree DOWN so upper sky opens wide!
+
+      if (active.side === 'right') {
+        // Tree sits left (`~18-20%` of screen), open sky on the right for soaring bough
+        camera.targetX = -(world.treeX - w * (isMobile ? 0.17 : 0.21));
+      } else {
+        // Tree sits right (`~76-78%` of screen), open sky on the left for soaring bough
+        camera.targetX = w * (isMobile ? 0.82 : 0.77) - world.treeX;
+      }
     } else {
-      // Gently align the clicked branch height toward visual center
-      const idealLift = (0.58 - active.height) * h * 0.08;
-      camera.targetY = Math.max(-h * 0.03, Math.min(h * 0.04, idealLift));
+      // `panel` mode (natochi.cv `me` style — shifts aside & lifts roots)
+      if (active.side === 'right') {
+        camera.targetX = -w * (isMobile ? 0.14 : 0.27);
+      } else {
+        camera.targetX = w * (isMobile ? 0.18 : 0.37);
+      }
+      camera.targetY = active.roots ? -h * 0.125 : 0;
     }
   }
 
-  // Bind twig clicks, hover states, and back triggers
+  // Bind clicks & hover states
   branchDefs.forEach((b) => {
     b.twigEl.addEventListener('click', () => setBranch(b.id));
     b.twigEl.addEventListener('mouseenter', () => { hoveredBranchId = b.id; });
     b.twigEl.addEventListener('mouseleave', () => { if (hoveredBranchId === b.id) hoveredBranchId = null; });
     b.twigEl.addEventListener('focus', () => { hoveredBranchId = b.id; });
     b.twigEl.addEventListener('blur', () => { if (hoveredBranchId === b.id) hoveredBranchId = null; });
+
+    b.nodes.forEach((node) => {
+      node.el.addEventListener('mouseenter', () => { node.hovered = true; });
+      node.el.addEventListener('mouseleave', () => { node.hovered = false; });
+      node.el.addEventListener('focus', () => { node.hovered = true; });
+      node.el.addEventListener('blur', () => { node.hovered = false; });
+    });
   });
 
   document.querySelectorAll('[data-action="home"]').forEach((el) => {
     el.addEventListener('click', () => setBranch(null));
   });
 
-  // Clicking the quiet tree canvas while expanded returns smoothly to the full tree
+  // Clicking empty sky/tree canvas while expanded smoothly retracts back home
   canvas.addEventListener('click', () => {
     if (activeBranchId) setBranch(null);
   });
 
-  // Keyboard Back (`Escape` / `Backspace`) & browser Back/Forward hash sync
   window.addEventListener('keydown', (e) => {
     if (activeBranchId && (e.key === 'Escape' || e.key === 'Backspace')) {
       if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
@@ -134,32 +222,17 @@
     }
   });
 
-  window.addEventListener('popstate', () => {
+  const syncFromHash = () => {
     const hashId = window.location.hash.replace(/^#/, '');
-    setBranch(branchById[hashId] ? hashId : null, false);
-  });
+    const target = branchById[hashId] ? hashId : null;
+    if (target !== activeBranchId) {
+      setBranch(target, false);
+    }
+  };
+  window.addEventListener('popstate', syncFromHash);
+  window.addEventListener('hashchange', syncFromHash);
 
-  // Inline section filter chips inside filterable branches (e.g. `writing`)
-  document.querySelectorAll('.branch-posts-wrap').forEach((wrap) => {
-    const chips = wrap.querySelectorAll('.filter-chip');
-    const items = wrap.querySelectorAll('.writing-list li[data-entry-section]');
-    chips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const sec = chip.getAttribute('data-filter');
-        chips.forEach((c) => {
-          const active = c === chip;
-          c.classList.toggle('is-selected', active);
-          c.setAttribute('aria-selected', String(active));
-        });
-        items.forEach((li) => {
-          const match = sec === 'all' || li.getAttribute('data-entry-section') === sec;
-          li.hidden = !match;
-        });
-      });
-    });
-  });
-
-  // Smooth ink fade when stepping from the tree into a Blowfish reader page
+  // Smooth ink fade when stepping into Blowfish reader pages
   document.querySelectorAll('a[data-transition="blowfish"]').forEach((link) => {
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -172,19 +245,21 @@
     });
   });
 
-  // Restore cleanly on bfcache back-navigation
   window.addEventListener('pageshow', () => {
     document.body.classList.remove('is-exiting');
   });
 
   // ---------------------------------------------------------------------------
-  // 3. Procedural Botanical World (Pre-baked offscreen ink tree + live meadow)
+  // 3. Procedural Botanical World + Pre-Baked Stippled Foliage Tuft Sprites
   // ---------------------------------------------------------------------------
   const artCanvas = document.createElement('canvas');
   const artCtx = artCanvas.getContext('2d');
 
   const treeCanvas = document.createElement('canvas');
   const treeCtx = treeCanvas.getContext('2d');
+
+  // Pool of 6 varied stippled foliage tuft sprites (exact same woodcut style as main tree!)
+  let tuftSprites = [];
 
   let viewW = window.innerWidth;
   let viewH = window.innerHeight;
@@ -206,12 +281,236 @@
     roots: [],
   };
 
-  // Approximate canopy horizontal half-width at normalized height t (0.30..0.95)
   function canopyRadiusAt(t, side) {
-    // Taper gently toward crown spire and lower boughs
-    const env = Math.sin(Math.max(0.05, Math.min(0.95, (t - 0.25) / 0.75)) * Math.PI);
+    const env = Math.sin(clamp((t - 0.25) / 0.75, 0.05, 0.95) * Math.PI);
     const asym = side === 'left' ? 0.145 : 0.125;
     return 0.05 + env * asym;
+  }
+
+  function bakeTuftSprites() {
+    tuftSprites = [];
+    const baseSize = 112;
+    for (let s = 0; s < 6; s++) {
+      const rand = mulberry32(8001 + s * 997);
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(baseSize * dpr);
+      c.height = Math.ceil(baseSize * dpr);
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = baseSize * 0.5;
+      const cy = baseSize * 0.5;
+      ctx.fillStyle = '#ffffff';
+
+      // Build 3-4 overlapping irregular sub-lobes per tuft for feathery botanical shape
+      const subCount = 3 + (s % 2);
+      for (let k = 0; k < subCount; k++) {
+        const offAng = (k / subCount) * Math.PI * 2 + rand() * 0.8;
+        const offR = k === 0 ? 0 : 7 + rand() * 9;
+        const lx = cx + Math.cos(offAng) * offR;
+        const ly = cy + Math.sin(offAng) * offR * 0.82;
+        const radX = 16 + rand() * 11;
+        const radY = 14 + rand() * 9;
+
+        const dabs = 95;
+        for (let i = 0; i < dabs; i++) {
+          const ang = rand() * Math.PI * 2;
+          const dist = Math.pow(rand(), 0.58);
+          const jitter = 0.76 + rand() * 0.48;
+          const px = lx + Math.cos(ang) * radX * dist * jitter;
+          const py = ly + Math.sin(ang) * radY * dist * jitter;
+          const sz = (1.5 + rand() * 3.4) * (1.1 - dist * 0.38);
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rand() * Math.PI);
+          ctx.globalAlpha = dist > 0.82 ? 0.52 + rand() * 0.48 : 0.85 + rand() * 0.15;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, sz * (0.95 + rand() * 0.65), sz * (0.45 + rand() * 0.42), 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Tiny organic sky pinpricks inside the tuft (matches main tree airiness!)
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      for (let i = 0; i < 16; i++) {
+        const ang = rand() * Math.PI * 2;
+        const d = rand() * 18;
+        ctx.globalAlpha = 0.45 + rand() * 0.45;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d * 0.85, 0.9 + rand() * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Delicate outer ink flecks
+      for (let i = 0; i < 18; i++) {
+        const ang = rand() * Math.PI * 2;
+        const d = 24 + rand() * 14;
+        ctx.globalAlpha = 0.45 + rand() * 0.45;
+        ctx.fillRect(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d * 0.85, 1.4, 1.4);
+      }
+      ctx.globalAlpha = 1;
+      tuftSprites.push({ canvas: c, size: baseSize });
+    }
+  }
+
+  // Compute each `mode: bough` branch's arching spine curve, foliage clusters & label anchors!
+  function buildBoughGeometry(b) {
+    const twig = world.twigs[b.id];
+    if (!twig) return null;
+
+    const dir = twig.dir; // +1 right, -1 left
+    const count = Math.max(1, b.nodes.length);
+    const isMobile = viewW < 900;
+
+    // Predict settled camera position for this bough so we guarantee the entire
+    // arching bough + all foliage tufts + labels stay comfortably inside the sky!
+    const liftFactor = count >= 4 ? 0.16 : 0.10;
+    const camY = viewH * liftFactor;
+    const camX = dir === 1
+      ? -(world.treeX - viewW * (isMobile ? 0.17 : 0.21))
+      : viewW * (isMobile ? 0.82 : 0.77) - world.treeX;
+
+    // Origin sits right at the root of the clicked twig inside the main canopy
+    const p0 = {
+      x: twig.startX - dir * 8,
+      y: twig.startY + 4,
+    };
+
+    // How much open horizontal & vertical sky exists on the settled screen?
+    const p0ScreenX = p0.x + camX;
+    const p0ScreenY = p0.y + camY;
+
+    const availX = dir === 1
+      ? Math.max(180, viewW - p0ScreenX - (isMobile ? 85 : 190))
+      : Math.max(180, p0ScreenX - (isMobile ? 85 : 190));
+
+    // Scale bough length naturally with number of items (intimate for 2-3, soaring for 4-8!)
+    const desiredSpanX = clamp(150 + count * (isMobile ? 42 : 76), 190, Math.min(availX, 680));
+    const desiredRiseY = clamp(110 + count * (isMobile ? 28 : 44), 125, Math.max(130, p0ScreenY - 95));
+
+    const p2 = {
+      x: p0.x + dir * desiredSpanX,
+      y: p0.y - desiredRiseY,
+    };
+
+    // Convex soaring arch (rises steeply from canopy, curves gracefully horizontal near tip!)
+    const p1 = {
+      x: p0.x + dir * desiredSpanX * 0.44,
+      y: p0.y - desiredRiseY * 0.88,
+    };
+
+    const rand = mulberry32(b.id.split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 17));
+
+    // Base foliage tuft bridging the main canopy into the first menu node (just like natochi!)
+    const tufts = [];
+    const basePt = quadPt(p0, p1, p2, 0.16);
+    tufts.push({
+      t: 0.16,
+      x: basePt.x - dir * 4,
+      y: basePt.y - 6,
+      scale: isMobile ? 0.78 : 1.04,
+      rot: (rand() - 0.5) * 0.8,
+      spriteIdx: Math.floor(rand() * tuftSprites.length),
+    });
+
+    // Place each clickable submenu/post node sequentially along the arching spine!
+    const nodeSpecs = [];
+    const tStart = count === 1 ? 0.68 : 0.27;
+    const tEnd = 0.95;
+
+    for (let i = 0; i < count; i++) {
+      const frac = count === 1 ? 1 : i / (count - 1);
+      const t = tStart + frac * (tEnd - tStart);
+      const pt = quadPt(p0, p1, p2, t);
+      const tan = quadTan(p0, p1, p2, t);
+
+      // Lush, fuller stippled foliage cluster (almost kissing neighbors like natochi.cv!)
+      const tuftScale = (isMobile ? 0.78 : 1.14) * (0.88 + rand() * 0.24) * (i === count - 1 ? 0.84 : 1);
+      const tuftOffset = (i % 2 === 0 ? -1 : 1) * (5 + rand() * 6);
+      const nx = -tan.y * dir;
+      const ny = tan.x * dir;
+      const tuftX = pt.x + nx * tuftOffset;
+      const tuftY = pt.y + ny * tuftOffset;
+
+      tufts.push({
+        t,
+        x: tuftX,
+        y: tuftY,
+        scale: tuftScale,
+        rot: (rand() - 0.5) * 1.4,
+        spriteIdx: (i + 1) % tuftSprites.length,
+      });
+
+      // Add a smaller secondary leaf puff halfway to the previous cluster for lush organic fullness
+      if (i > 0) {
+        const midT = (t + (tStart + ((i - 1) / (count - 1)) * (tEnd - tStart))) * 0.5;
+        const mPt = quadPt(p0, p1, p2, midT);
+        tufts.push({
+          t: midT,
+          x: mPt.x + (rand() - 0.5) * 12,
+          y: mPt.y + (rand() - 0.5) * 10 - 3,
+          scale: (isMobile ? 0.50 : 0.72) * (0.85 + rand() * 0.3),
+          rot: (rand() - 0.5) * 1.6,
+          spriteIdx: (i + 3) % tuftSprites.length,
+        });
+      }
+
+      // Compute clean, non-overlapping sub-twig direction & label alignment!
+      // On flatter upper-arc segments, drop deeper underneath (or rise clearly above)
+      // so labels never touch the next foliage tuft along the curve!
+      let sx, sy, align;
+      const subLen = (isMobile ? 26 : 32) + tuftScale * 22;
+
+      if (i === count - 1) {
+        // Tip node extends cleanly past the bough tip
+        sx = pt.x + dir * (subLen * 0.96);
+        sy = pt.y - 8;
+        align = dir === 1 ? 'left' : 'right';
+      } else if (t > 0.66 && i % 2 === 0) {
+        // Upper flat arch -> bloom clearly ABOVE the foliage tuft (like `apr 22` on natochi.cv!)
+        sx = tuftX + dir * 2;
+        sy = tuftY - (isMobile ? 42 : 52);
+        align = 'above';
+      } else if (t > 0.66) {
+        // Upper flat arch -> drop clearly BELOW the foliage tuft (never collides with next tuft!)
+        sx = tuftX + dir * 10;
+        sy = tuftY + (isMobile ? 42 : 50);
+        align = 'below';
+      } else {
+        // Steep climbing arc -> clean outward-lower placement (huge open sky!)
+        sx = tuftX + dir * (subLen * 1.05);
+        sy = tuftY + 18;
+        align = dir === 1 ? 'left' : 'right';
+      }
+
+      nodeSpecs.push({
+        index: i,
+        t,
+        anchorX: pt.x,
+        anchorY: pt.y,
+        tipX: sx,
+        tipY: sy,
+        align,
+      });
+    }
+
+    // Gentle de-collision pass for same-side labels so adjacent titles always breathe!
+    const minSepY = isMobile ? 34 : 40;
+    for (let i = 1; i < nodeSpecs.length; i++) {
+      const prev = nodeSpecs[i - 1];
+      const curr = nodeSpecs[i];
+      if (prev.align === curr.align && (curr.align === 'left' || curr.align === 'right')) {
+        if (Math.abs(curr.tipY - prev.tipY) < minSepY && Math.abs(curr.tipX - prev.tipX) < 160) {
+          curr.tipY = prev.tipY - minSepY;
+        }
+      }
+    }
+
+    return { p0, p1, p2, dir, tufts, nodeSpecs };
   }
 
   function generateWorldGeometry() {
@@ -225,7 +524,7 @@
     world.groundY = viewH * 0.996;
     world.treeH = Math.min(viewH * 0.81, viewW * (isNarrow ? 1.15 : 0.78));
 
-    // Pre-bake tall poplar/birch printmaking tree onto treeCanvas
+    // Pre-bake main tree + stippled foliage tuft sprites
     const spriteW = Math.ceil(world.treeH * 0.78);
     const spriteH = Math.ceil(world.treeH * 1.14);
     treeCanvas.width = Math.ceil(spriteW * dpr);
@@ -238,12 +537,13 @@
     treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     treeCtx.clearRect(0, 0, spriteW, spriteH);
     bakeBotanicalTree(treeCtx, world.treeOriginX, world.treeOriginY, world.treeH, rand);
+    bakeTuftSprites();
 
-    // Compute twig coordinates dynamically for EVERY branch in data/tree.yaml!
+    // Compute root twig coordinates for EVERY branch in data/tree.yaml
     const H = world.treeH;
     const tx = world.treeX;
     const gy = world.groundY;
-    const twigReach = Math.min(Math.max(viewW * 0.055, 36), 68);
+    const twigReach = clamp(viewW * 0.052, 34, 64);
 
     world.twigs = {};
     branchDefs.forEach((b, idx) => {
@@ -251,8 +551,8 @@
       const edgeOffset = canopyRadiusAt(b.height, b.side) * H * 0.72;
       const startX = tx + dir * edgeOffset;
       const startY = gy - H * b.height;
-      const reach = twigReach * (1.02 + (idx % 2) * 0.14);
-      const slopeY = dir === -1 ? -H * 0.012 : -H * 0.022;
+      const reach = twigReach * (1.0 + (idx % 2) * 0.12);
+      const slopeY = dir === -1 ? -H * 0.012 : -H * 0.018;
       world.twigs[b.id] = {
         startX,
         startY,
@@ -263,7 +563,12 @@
       };
     });
 
-    // Underground root branches beneath trunk base (revealed on `roots: true` branches)
+    // Build soaring bough geometry for every `mode: bough` branch!
+    branchDefs.forEach((b) => {
+      b.boughGeom = b.mode === 'bough' ? buildBoughGeometry(b) : null;
+    });
+
+    // Underground root branches (for `roots: true` panels like `me`)
     world.roots = [];
     const buildRoot = (x, y, angle, len, width, depth) => {
       if (depth <= 0 || len < 8) return;
@@ -284,13 +589,13 @@
     buildRoot(tx, gy - 2, Math.PI * 0.5 + 0.34, H * 0.08, 4.4, 4);
     buildRoot(tx, gy - 1, Math.PI * 0.5 + 0.04, H * 0.068, 3.6, 3);
 
-    // Faint stars spanning wide panning space
+    // Wide starry sky (covers upward & sideways camera pans!)
     world.stars = [];
-    const starCount = Math.round((viewW * viewH) / 7200);
+    const starCount = Math.round((viewW * viewH) / 6200);
     for (let i = 0; i < starCount; i++) {
       world.stars.push({
-        x: (rand() * 1.9 - 0.45) * viewW,
-        y: rand() * viewH * 0.86,
+        x: (rand() * 2.2 - 0.6) * viewW,
+        y: (rand() * 1.4 - 0.35) * viewH,
         r: rand() < 0.82 ? 0.6 + rand() * 0.6 : 1.1 + rand() * 0.7,
         alpha: 0.14 + rand() * 0.45,
         phase: rand() * Math.PI * 2,
@@ -300,10 +605,10 @@
 
     // Subtle drifting fireflies
     world.fireflies = [];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 10; i++) {
       world.fireflies.push({
-        baseX: tx + (rand() - 0.5) * viewW * 0.9,
-        baseY: viewH * (0.28 + rand() * 0.58),
+        baseX: tx + (rand() - 0.5) * viewW * 1.1,
+        baseY: viewH * (0.12 + rand() * 0.72),
         ampX: 14 + rand() * 28,
         ampY: 10 + rand() * 20,
         phase: rand() * Math.PI * 2,
@@ -312,12 +617,11 @@
       });
     }
 
-    // Meadow grass blades & wildflowers spanning wide panning horizon
-    // (Screen-space clearing around the music widget is applied dynamically in renderInkScene)
+    // Meadow grass & wildflowers spanning wide panning horizon
     world.grass = [];
     world.flowers = [];
-    const spanMin = -viewW * 0.55;
-    const spanMax = viewW * 1.55;
+    const spanMin = -viewW * 0.6;
+    const spanMax = viewW * 1.6;
     const grassCount = Math.round((spanMax - spanMin) * 0.54);
 
     for (let i = 0; i < grassCount; i++) {
@@ -352,10 +656,9 @@
     }
 
     updateCameraTarget();
-    positionTwigLabels();
+    positionDOMOverlays();
   }
 
-  // Paint an organic tall stippled botanical tree onto an offscreen canvas
   function bakeBotanicalTree(ctx, cx, baseY, H, rand) {
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#ffffff';
@@ -539,30 +842,171 @@
     ctx.globalAlpha = 1;
   }
 
-  function positionTwigLabels() {
+  // Sync root twig labels AND blooming bough node labels (with progressive typewriter reveal!)
+  function positionDOMOverlays() {
     branchDefs.forEach((b) => {
       const twig = world.twigs[b.id];
-      if (!twig) return;
-      const sx = twig.endX + camera.x;
-      const sy = twig.endY + camera.y;
-      const pad = 10;
-      const x = twig.side === 'left'
-        ? Math.max(120, sx - pad)
-        : Math.min(viewW - 130, sx + pad);
-      const y = Math.min(Math.max(54, sy), viewH - 96);
-      b.twigEl.style.left = `${x.toFixed(1)}px`;
-      b.twigEl.style.top = `${y.toFixed(1)}px`;
+      if (twig) {
+        const sx = twig.endX + camera.x;
+        const sy = twig.endY + camera.y;
+        const pad = 10;
+        const x = twig.side === 'left'
+          ? Math.max(96, sx - pad)
+          : Math.min(viewW - 106, sx + pad);
+        const y = clamp(sy, 48, viewH - 76);
+        b.twigEl.style.left = `${x.toFixed(1)}px`;
+        b.twigEl.style.top = `${y.toFixed(1)}px`;
+      }
+
+      // Sync each blooming node along soaring boughs!
+      if (b.mode === 'bough' && b.boughGeom) {
+        const g = b.growProgress;
+        const geom = b.boughGeom;
+
+        b.nodes.forEach((node, idx) => {
+          const spec = geom.nodeSpecs[idx];
+          if (!spec) return;
+
+          // Position node cleanly right at the end of its sub-twig
+          const pad = spec.align === 'left' ? 7 : spec.align === 'right' ? -7 : 0;
+          const padY = spec.align === 'above' ? -5 : spec.align === 'below' ? 5 : 0;
+          const screenX = clamp(spec.tipX + camera.x + pad, 20, viewW - 20);
+          const screenY = clamp(spec.tipY + camera.y + padY, 44, viewH - 68);
+
+          node.el.style.left = `${screenX.toFixed(1)}px`;
+          node.el.style.top = `${screenY.toFixed(1)}px`;
+          node.el.classList.remove('align-left', 'align-right', 'align-above', 'align-below');
+          node.el.classList.add(`align-${spec.align}`);
+
+          // Progressive typewriter reveal as the bough spine passes this node!
+          // (Matches natochi.cv mid-expansion where `"apr 22"` types out `"a"` -> `"apr 22"`)
+          const revealStart = spec.t - 0.02;
+          const typeProgress = clamp((g - revealStart) / 0.14, 0, 1);
+          const visible = typeProgress > 0.04;
+          node.el.classList.toggle('is-visible', visible);
+
+          if (node.textEl) {
+            const chars = visible ? Math.max(1, Math.ceil(node.fullText.length * typeProgress)) : 0;
+            if (chars !== node.lastTypedLen) {
+              node.textEl.textContent = node.fullText.slice(0, chars);
+              node.lastTypedLen = chars;
+            }
+          }
+        });
+      }
     });
   }
 
-  // Render live 2D ink scene (including organic expanding twig shoots!)
+  // Draw a soaring natochi.cv-style arching bough with blooming stippled foliage tufts!
+  function drawSoaringBough(b, timeSec) {
+    const geom = b.boughGeom;
+    const g = b.growProgress;
+    if (!geom || g <= 0.004) return;
+
+    const { p0, p1, p2, dir, tufts, nodeSpecs } = geom;
+
+    artCtx.save();
+    artCtx.strokeStyle = '#ffffff';
+    artCtx.fillStyle = '#ffffff';
+    artCtx.lineCap = 'round';
+
+    // 1. Draw the arching woody spine progressively from t=0 up to t=min(1, g)
+    const spineG = Math.min(1, g);
+    const steps = 40;
+    const maxStep = Math.max(1, Math.floor(spineG * steps));
+    for (let s = 0; s < maxStep; s++) {
+      const t0 = s / steps;
+      const t1 = Math.min(spineG, (s + 1) / steps);
+      const a = quadPt(p0, p1, p2, t0);
+      const c = quadPt(p0, p1, p2, t1);
+      const kinkA = Math.sin(t0 * 17) * 2.2 * t0;
+      const kinkC = Math.sin(t1 * 17) * 2.2 * t1;
+      const swayA = (prefersReducedMotion ? 0 : Math.sin(timeSec * 0.9 + t0 * 3) * t0 * 2.2) + kinkA;
+      const swayC = (prefersReducedMotion ? 0 : Math.sin(timeSec * 0.9 + t1 * 3) * t1 * 2.2) + kinkC;
+
+      artCtx.globalAlpha = 0.94;
+      artCtx.lineWidth = Math.max(1.3, 3.6 * (1 - t0 * 0.62));
+      artCtx.beginPath();
+      artCtx.moveTo(a.x, a.y + swayA);
+      artCtx.lineTo(c.x, c.y + swayC);
+      artCtx.stroke();
+    }
+
+    // Small sprouting terminal bud at the growing tip while animating!
+    if (spineG < 0.98) {
+      const tip = quadPt(p0, p1, p2, spineG);
+      const tan = quadTan(p0, p1, p2, spineG);
+      artCtx.globalAlpha = 0.88;
+      artCtx.lineWidth = 1.3;
+      artCtx.beginPath();
+      artCtx.moveTo(tip.x, tip.y);
+      artCtx.lineTo(tip.x + tan.x * 16, tip.y + tan.y * 16);
+      artCtx.stroke();
+    }
+
+    // 2. Bloom stippled foliage tufts sequentially along the bough spine!
+    for (let i = 0; i < tufts.length; i++) {
+      const tf = tufts[i];
+      const localP = clamp((g - (tf.t - 0.06)) / 0.17, 0, 1);
+      if (localP <= 0.01) continue;
+
+      const bloom = easeOutBack(localP);
+      const sprite = tuftSprites[tf.spriteIdx % tuftSprites.length];
+      if (!sprite) continue;
+
+      const drawSize = sprite.size * tf.scale * bloom;
+      const sway = prefersReducedMotion ? 0 : Math.sin(timeSec * 0.9 + tf.t * 3) * tf.t * 2.2;
+
+      artCtx.save();
+      artCtx.translate(tf.x, tf.y + sway);
+      artCtx.rotate(tf.rot + (1 - localP) * 0.25 * dir);
+      artCtx.globalAlpha = Math.min(0.96, localP * 1.15);
+      artCtx.drawImage(sprite.canvas, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+      artCtx.restore();
+    }
+
+    // 3. Draw crisp tiny sub-twigs connecting each foliage tuft to its text label!
+    for (let i = 0; i < nodeSpecs.length; i++) {
+      const spec = nodeSpecs[i];
+      const node = b.nodes[i];
+      const twigP = easeOutCubic(clamp((g - (spec.t - 0.03)) / 0.12, 0, 1));
+      if (twigP <= 0.01) continue;
+
+      const sway = prefersReducedMotion ? 0 : Math.sin(timeSec * 0.9 + spec.t * 3) * spec.t * 2.2;
+      const isHot = node && node.hovered;
+      const endX = spec.anchorX + (spec.tipX - spec.anchorX) * twigP;
+      const endY = spec.anchorY + sway + (spec.tipY - spec.anchorY) * twigP;
+
+      artCtx.save();
+      artCtx.strokeStyle = '#ffffff';
+      artCtx.fillStyle = '#ffffff';
+      artCtx.globalAlpha = isHot ? 1.0 : 0.84;
+      artCtx.lineWidth = isHot ? 1.75 : 1.25;
+      artCtx.beginPath();
+      artCtx.moveTo(spec.anchorX, spec.anchorY + sway);
+      artCtx.lineTo(endX, endY);
+      artCtx.stroke();
+
+      // Tiny leaf bud at tip on hover (or delicate terminal dot on last node)
+      if (isHot || i === nodeSpecs.length - 1) {
+        artCtx.beginPath();
+        artCtx.arc(endX, endY, isHot ? 2.3 : 1.5, 0, Math.PI * 2);
+        artCtx.fill();
+      }
+      artCtx.restore();
+    }
+
+    artCtx.restore();
+  }
+
+  // Render live 2D ink scene
   function renderInkScene(timeSec) {
     const w = viewW;
     const h = viewH;
     artCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     artCtx.clearRect(0, 0, w, h);
 
-    // 1. Stars (subtle parallax)
+    // 1. Stars (gentle parallax)
     const starParallaxX = camera.x * 0.28;
     const starParallaxY = camera.y * 0.25;
     artCtx.fillStyle = '#ffffff';
@@ -592,7 +1036,7 @@
       artCtx.fill();
     }
 
-    // 3. Pre-baked stippled botanical tree
+    // 3. Pre-baked stippled botanical main tree
     artCtx.globalAlpha = 0.96;
     artCtx.drawImage(
       treeCanvas,
@@ -602,84 +1046,56 @@
       world.treeSpriteH
     );
 
-    // 4. Organic twigs + expanding botanical shoot animation for the active branch!
-    const otherTwigFade = activeBranchId ? Math.max(0.14, 1 - Math.abs(camera.x) / (viewW * 0.16)) : 1;
+    // 4. Root twigs (active bough twig stays crisp beside underlined `label.`; others fade)
+    const otherTwigFade = activeBranchId ? Math.max(0.08, 1 - (Math.abs(camera.x) + Math.abs(camera.y)) / (viewW * 0.12)) : 1;
     branchDefs.forEach((b) => {
       const twig = world.twigs[b.id];
       if (!twig) return;
 
-      const isActive = activeBranchId === b.id;
+      const isActiveBough = activeBranchId === b.id && b.mode === 'bough';
       const isHot = hoveredBranchId === b.id && !activeBranchId;
-      const exp = b.expandProgress;
-      const sway = prefersReducedMotion ? 0 : Math.sin(timeSec * 1.1 + twig.startY * 0.02) * (1.4 - exp * 0.8);
-
-      // When clicked, the twig extends gracefully outward toward the opened panel (without overlapping text)
-      const maxExtend = twig.side === 'right' ? Math.min(viewW * 0.052, 68) : Math.min(viewW * 0.095, 110);
-      const extraReach = exp * maxExtend;
-      const tipX = twig.endX + twig.dir * extraReach;
-      const tipY = twig.endY + sway - exp * 6;
+      const sway = prefersReducedMotion ? 0 : Math.sin(timeSec * 1.1 + twig.startY * 0.02) * 1.2;
 
       artCtx.save();
       artCtx.strokeStyle = '#ffffff';
       artCtx.fillStyle = '#ffffff';
-      artCtx.globalAlpha = isActive ? 0.92 : (isHot ? 1.0 : 0.78) * otherTwigFade;
-      artCtx.lineWidth = isActive ? 1.7 : (isHot ? 1.9 : 1.35);
+      artCtx.globalAlpha = isActiveBough ? 0.94 : (isHot ? 1.0 : 0.78) * otherTwigFade;
+      artCtx.lineWidth = isActiveBough || isHot ? 1.7 : 1.35;
       artCtx.lineCap = 'round';
 
-      const mx = (twig.startX + tipX) * 0.5;
-      const my = (twig.startY + tipY) * 0.5 - 3 - exp * 4;
+      const mx = (twig.startX + twig.endX) * 0.5;
+      const my = (twig.startY + twig.endY) * 0.5 - 2.5 + sway * 0.5;
       artCtx.beginPath();
       artCtx.moveTo(twig.startX, twig.startY);
-      artCtx.quadraticCurveTo(mx, my, tipX, tipY);
+      artCtx.quadraticCurveTo(mx, my, twig.endX, twig.endY + sway);
       artCtx.stroke();
 
-      // Static resting bud along the base twig
+      // Tiny resting bud along the base twig
       const bx = twig.startX + (twig.endX - twig.startX) * 0.48;
       const by = twig.startY + (twig.endY - twig.startY) * 0.48 - 1.5;
       artCtx.lineWidth = 1.1;
       artCtx.beginPath();
       artCtx.moveTo(bx, by);
-      artCtx.lineTo(bx + twig.dir * 5.5, by - 5.5);
+      artCtx.lineTo(bx + twig.dir * 5, by - 5);
       artCtx.stroke();
 
-      // Sprouting sub-shoots & tiny ink leaves unfurling as the branch expands!
-      if (exp > 0.05) {
-        const shoots = [
-          { t: 0.42, dy: -11, dx: 9 },
-          { t: 0.68, dy:  10, dx: 11 },
-          { t: 0.86, dy: -9,  dx: 8 },
-        ];
-        artCtx.globalAlpha = exp * 0.82;
-        artCtx.lineWidth = 1.05;
-        shoots.forEach((sh) => {
-          const sx = twig.startX + (tipX - twig.startX) * sh.t;
-          const sy = twig.startY + (tipY - twig.startY) * sh.t - 2 * Math.sin(sh.t * Math.PI);
-          const lx = sx + twig.dir * sh.dx * exp;
-          const ly = sy + sh.dy * exp;
-          artCtx.beginPath();
-          artCtx.moveTo(sx, sy);
-          artCtx.quadraticCurveTo(sx + twig.dir * sh.dx * 0.4 * exp, sy + sh.dy * 0.7 * exp, lx, ly);
-          artCtx.stroke();
-          // Tiny ink leaf tip
-          artCtx.beginPath();
-          artCtx.ellipse(lx, ly, 2.8 * exp, 1.3 * exp, twig.dir * (sh.dy < 0 ? -0.55 : 0.55), 0, Math.PI * 2);
-          artCtx.fill();
-        });
-
-        // Subtle terminal ink dot pointing right toward the opened submenu
+      if (isHot) {
         artCtx.beginPath();
-        artCtx.arc(tipX, tipY, 2.2 * exp, 0, Math.PI * 2);
-        artCtx.fill();
-      } else if (isHot) {
-        artCtx.beginPath();
-        artCtx.arc(tipX, tipY, 2.3, 0, Math.PI * 2);
+        artCtx.arc(twig.endX, twig.endY + sway, 2.2, 0, Math.PI * 2);
         artCtx.fill();
       }
       artCtx.restore();
     });
 
-    // 5. Underground roots + dotted soil horizon (revealed on `roots: true` branches)
-    const rootAlpha = Math.min(1, Math.max(0, -camera.y / (viewH * 0.08)));
+    // 5. Soaring foliage boughs (draws any currently expanding or retracting bough!)
+    branchDefs.forEach((b) => {
+      if (b.mode === 'bough' && b.growProgress > 0.004) {
+        drawSoaringBough(b, timeSec);
+      }
+    });
+
+    // 6. Underground roots (revealed when `roots: true` panel lifts the horizon)
+    const rootAlpha = clamp(-camera.y / (viewH * 0.08), 0, 1);
     if (rootAlpha > 0.01) {
       artCtx.save();
       artCtx.strokeStyle = '#ffffff';
@@ -705,20 +1121,19 @@
       artCtx.restore();
     }
 
-    // 6. Swaying meadow grass & wildflowers along the horizon
+    // 7. Swaying meadow grass & wildflowers along the horizon (with screen-space music clearing)
+    const windBase = prefersReducedMotion ? 0 : timeSec * 0.9;
+    const screenPocketX = w - 165;
     artCtx.strokeStyle = '#ffffff';
     artCtx.fillStyle = '#ffffff';
     artCtx.lineCap = 'round';
-
-    const windBase = prefersReducedMotion ? 0 : timeSec * 0.9;
-    const screenPocketX = w - 165;
 
     artCtx.globalAlpha = 0.92;
     for (let i = 0; i < world.grass.length; i++) {
       const g = world.grass[i];
       const screenX = g.x + camera.x;
       if (screenX < -30 || screenX > w + 30) continue;
-      // Gently lower grass in screen-space behind the bottom-right music caption in ALL views
+      if (world.groundY + camera.y - g.h > h + 20) continue;
       const distPocket = Math.abs(screenX - screenPocketX);
       const screenDamp = distPocket < 170 ? 0.25 + 0.75 * Math.pow(distPocket / 170, 2) : 1;
       const gh = g.h * screenDamp;
@@ -739,6 +1154,7 @@
       const f = world.flowers[i];
       const screenX = f.x + camera.x;
       if (screenX < -40 || screenX > w + 40) continue;
+      if (world.groundY + camera.y - f.h > h + 20) continue;
       if (Math.abs(screenX - screenPocketX) < 165) continue;
       const sway = prefersReducedMotion ? 0 : Math.sin(windBase * 0.85 + f.phase) * (f.h * 0.08);
       const tipX = f.x + f.lean + sway;
@@ -966,24 +1382,34 @@
   }
 
   let startTime = performance.now();
+  let lastFrameTime = startTime;
+
   function animate(now) {
+    const dt = Math.min(0.05, (now - lastFrameTime) * 0.001);
+    lastFrameTime = now;
     const timeSec = (now - startTime) * 0.001;
 
-    const ease = prefersReducedMotion ? 1 : 0.088;
-    camera.x += (camera.targetX - camera.x) * ease;
-    camera.y += (camera.targetY - camera.y) * ease;
-
+    // Frame-rate independent smooth camera glide
+    const camAlpha = prefersReducedMotion ? 1 : 1 - Math.exp(-7.5 * dt);
+    camera.x += (camera.targetX - camera.x) * camAlpha;
+    camera.y += (camera.targetY - camera.y) * camAlpha;
     if (Math.abs(camera.targetX - camera.x) < 0.08) camera.x = camera.targetX;
     if (Math.abs(camera.targetY - camera.y) < 0.08) camera.y = camera.targetY;
 
-    // Ease each branch's organic twig-expansion progress (0 <-> 1)
+    // Steady organic bough growth (runs to 1.24 so final tuft & typewriter finish 100%!)
     branchDefs.forEach((b) => {
-      const target = activeBranchId === b.id ? 1 : 0;
-      b.expandProgress += (target - b.expandProgress) * ease;
-      if (Math.abs(target - b.expandProgress) < 0.002) b.expandProgress = target;
+      if (b.mode !== 'bough') return;
+      const target = activeBranchId === b.id ? 1.24 : 0;
+      if (prefersReducedMotion) {
+        b.growProgress = target;
+      } else if (target > b.growProgress) {
+        b.growProgress = Math.min(target, b.growProgress + dt * 1.28);
+      } else if (target < b.growProgress) {
+        b.growProgress = Math.max(0, b.growProgress - dt * 2.5);
+      }
     });
 
-    positionTwigLabels();
+    positionDOMOverlays();
     renderInkScene(timeSec);
     presentFrame();
 
@@ -993,7 +1419,7 @@
   initRenderer();
   resizeCanvases();
 
-  // Support deep-linking directly to a branch via URL hash (e.g. /#study)
+  // Deep-linking via URL hash (e.g. /#travel, /#study)
   const initialHash = window.location.hash.replace(/^#/, '');
   if (branchById[initialHash]) {
     setBranch(initialHash, false);
