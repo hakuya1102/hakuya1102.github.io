@@ -2,11 +2,9 @@
 title: "{{ replace .File.ContentBaseName `-` ` ` | title }}"
 date: {{ .Date }}
 draft: true
-description: ""
+summary: ""
 tags: []
-categories: ["LLM学习"]
-showTableOfContents: true
-showTaxonomies: true
+categories: ["学习记录"]
 math: true
 typora-copy-images-to: images
 ---

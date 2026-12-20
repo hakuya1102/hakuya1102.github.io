@@ -9,14 +9,15 @@ theme = "blowfish"
 [taxonomies]
   category = "categories"
   tag = "tags"
+  series = "series"
 
 [params]
   # Recommended pairing:
   #   natochi style  -> colorScheme = "noir", defaultAppearance = "dark", autoSwitchAppearance = false
   #   blowfish style -> colorScheme = "blowfish", defaultAppearance = "dark", autoSwitchAppearance = true
-  colorScheme = "noir"
+  colorScheme = "blowfish"
   defaultAppearance = "dark"
-  autoSwitchAppearance = false
+  autoSwitchAppearance = true
   enableSearch = true
   enableCodeCopy = true
   mainSections = ["travel", "learning", "posts"]
@@ -26,7 +27,7 @@ theme = "blowfish"
   email = "hakuya1102@gmail.com"
   image = "img/hiro3.jpg"
   imageQuality = 100
-  bio = "LLM notes, travel journals & quiet experiments."
+  bio = "Systems & SGLang notes, travel journals & quiet essays."
   links = [
     { github = "https://github.com/hakuya1102" },
     { email = "mailto:hakuya1102@gmail.com" },
@@ -36,7 +37,7 @@ theme = "blowfish"
   # 1-line homepage switch:
   #   "natochi" -> soaring foliage-bough tree homepage (branches configured in data/tree.yaml)
   #   "hero" | "profile" | "card" | "background" | "page" -> native Blowfish v3.11 layouts
-  layout = "natochi"
+  layout = "hero"
   showRecent = true
   showRecentItems = 5
   showMoreLink = true
@@ -50,6 +51,8 @@ theme = "blowfish"
   groupByYear = true
 
 [params.article]
+  showHero = true
+  heroStyle = "background"
   showTableOfContents = true
   showTaxonomies = true
   showReadingTime = true
@@ -67,24 +70,30 @@ theme = "blowfish"
     weight = 1
 
   [[menu.main]]
-    name = "Travel"
-    url = "/travel/"
-    weight = 2
-
-  [[menu.main]]
     name = "Study"
     identifier = "learning"
     url = "/learning/"
-    weight = 3
+    weight = 2
+
+  [[menu.main]]
+    name = "SGLang"
+    url = "/learning/sglang/"
+    parent = "learning"
+    weight = 1
 
   [[menu.main]]
     name = "LLM"
     url = "/learning/llm/"
     parent = "learning"
-    weight = 1
+    weight = 2
 
   [[menu.main]]
-    name = "Posts"
+    name = "Travel"
+    url = "/travel/"
+    weight = 3
+
+  [[menu.main]]
+    name = "Essays"
     url = "/posts/"
     weight = 4
 

@@ -2,14 +2,9 @@
 title: "{{ replace .File.ContentBaseName `-` ` ` | title }}"
 date: {{ .Date }}
 draft: true
-description: ""
 summary: ""
 tags: []
 categories: ["Travel"]
-showTableOfContents: true
-showTaxonomies: true
-showHero: true
-heroStyle: "background"
 typora-copy-images-to: images
 ---
 
@@ -26,8 +21,6 @@ Write your overall impression here.
 ## Highlights & Places
 
 ### Day 1 — ...
-
-![Caption](images/example.webp)
 
 <!-- Blowfish masonry gallery example (uncomment when you have multiple photos):
 {{< gallery >}}

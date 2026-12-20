@@ -20,59 +20,53 @@ site_mark: "はくやのひみつきち"
 branches:
   - id: study
     label: "study notes"
-    hint: "llm, pytorch & math"
+    hint: "sglang, inference & llm"
     side: left
     height: 0.78
     mode: bough
     sections: ["learning"]
     max_posts: 4
     submenus:
-      - label: "llm from scratch"
-        hint: "raschka book · cuda lab"
+      - label: "sglang internals"
+        hint: "inference engine · pr notes"
+        url: "/learning/sglang/"
+        match: "/learning/sglang/"
+      - label: "llm foundations"
+        hint: "pytorch & transformer notes"
         url: "/learning/llm/"
         match: "/learning/llm/"
       - label: "all study notes"
-        hint: "blowfish archive"
+        hint: "full archive"
         url: "/learning/"
-      - label: "tags"
-        hint: "pytorch, math & papers"
-        url: "/tags/"
 
   - id: travel
     label: "travel"
-    hint: "trips, photos & reviews"
+    hint: "trips, photos & journals"
     side: right
     height: 0.72
     mode: bough
-    sections: ["travel", "posts"]
+    sections: ["travel"]
     max_posts: 5
     submenus:
-      - label: "travel reviews"
+      - label: "travel journals"
         hint: "photo card view"
         url: "/travel/"
         match: "/travel/"
-      - label: "all posts"
-        hint: "everyday notes & trips"
-        url: "/posts/"
-        match: "/posts/"
       - label: "tags"
         hint: "cities & themes"
         url: "/tags/"
-      - label: "categories"
-        hint: "collections"
-        url: "/categories/"
 
   - id: writing
-    label: "writing"
-    hint: "recent entries"
+    label: "essays"
+    hint: "reflections & notes"
     side: left
     height: 0.56
     mode: bough
-    sections: ["travel", "learning", "posts"]
+    sections: ["posts"]
     max_posts: 6
     submenus:
-      - label: "all writing →"
-        hint: "full archive"
+      - label: "all essays →"
+        hint: "essays & reflections"
         url: "/posts/"
 
   - id: me

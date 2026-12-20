@@ -1,5 +1,5 @@
 ---
-title: "Travel"
+title: "游记 · Travel"
 description: "City walks, photo-heavy tourism reviews, and notes from the road."
 cardView: true
 ---

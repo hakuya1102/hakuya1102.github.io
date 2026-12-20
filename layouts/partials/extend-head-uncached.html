@@ -14,3 +14,12 @@
   {{- $homeCss := resources.Get "css/home-print.css" | resources.Fingerprint -}}
   <link rel="stylesheet" href="{{ $homeCss.RelPermalink }}" integrity="{{ $homeCss.Data.Integrity }}">
 {{- end -}}
+{{- if or (.HasShortcode "place") (.HasShortcode "map") -}}
+  {{- $widgetCss := resources.Get "css/travel-widgets.css" | resources.Fingerprint -}}
+  <link rel="stylesheet" href="{{ $widgetCss.RelPermalink }}" integrity="{{ $widgetCss.Data.Integrity }}">
+{{- end -}}
+{{- if .HasShortcode "map" -}}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" crossorigin="">
+  {{- $mapJs := resources.Get "js/travel-map.js" | resources.Fingerprint -}}
+  <script type="module" src="{{ $mapJs.RelPermalink }}" integrity="{{ $mapJs.Data.Integrity }}"></script>
+{{- end -}}

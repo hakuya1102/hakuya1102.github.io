@@ -1,0 +1,39 @@
+{{- $name := .Get "name" | default "Place" -}}
+{{- $address := .Get "address" | default "" -}}
+{{- $note := .Get "note" | default "" -}}
+{{- $tag := .Get "tag" | default "" -}}
+{{- $maps := .Get "maps" | default "" -}}
+{{- $amap := .Get "amap" | default "" -}}
+{{- if not $maps -}}
+  {{- $query := trim (printf "%s %s" $name $address) " " -}}
+  {{- $maps = printf "https://www.google.com/maps/search/?api=1&query=%s" (urlquery $query) -}}
+{{- end -}}
+
+<div class="not-prose bf-place-card">
+  <div class="bf-place-left">
+    <span class="bf-place-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+    </span>
+    <div class="bf-place-body">
+      <div class="bf-place-head">
+        <span class="bf-place-name">{{ $name }}</span>
+        {{- with $tag }}<span class="bf-place-tag">{{ . }}</span>{{ end -}}
+      </div>
+      {{- with $address }}<p class="bf-place-addr">{{ . }}</p>{{ end -}}
+      {{- with $note }}<p class="bf-place-note">{{ . | markdownify }}</p>{{ end -}}
+    </div>
+  </div>
+  <div class="bf-place-actions">
+    <a class="bf-place-btn" href="{{ $maps }}" target="_blank" rel="noopener noreferrer">
+      <span>Google Maps</span><span aria-hidden="true">↗</span>
+    </a>
+    {{- with $amap }}
+    <a class="bf-place-btn" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+      <span>高德</span><span aria-hidden="true">↗</span>
+    </a>
+    {{- end }}
+  </div>
+</div>

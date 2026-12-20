@@ -1,0 +1,25 @@
+{{- $id := printf "travel-map-%d-%s" .Ordinal (partial "functions/uid.html" .) -}}
+{{- $height := .Get "height" | default "380px" -}}
+{{- $route := eq (.Get "route" | default "false") "true" -}}
+{{- $zoom := .Get "zoom" | default "" -}}
+{{- $raw := trim .Inner " \r\n\t" -}}
+{{- $places := slice -}}
+{{- if $raw -}}
+  {{- $places = transform.Unmarshal $raw -}}
+{{- end -}}
+
+<div class="not-prose bf-map-wrap">
+  <div
+    id="{{ $id }}"
+    class="travel-leaflet-map"
+    style="height: {{ $height }}; width: 100%; z-index: 1;"
+    data-route="{{ if $route }}true{{ else }}false{{ end }}"
+    data-zoom="{{ $zoom }}"
+    data-places='{{ $places | jsonify }}'
+    aria-label="Interactive travel map"
+  ></div>
+  <div class="bf-map-bar">
+    <span>{{ len $places }} {{ if eq (len $places) 1 }}stop{{ else }}stops{{ end }}{{ if $route }} · connected route{{ end }} — click any pin for details &amp; directions</span>
+    <span>© OpenStreetMap contributors</span>
+  </div>
+</div>
