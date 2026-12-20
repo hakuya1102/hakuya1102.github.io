@@ -1,0 +1,188 @@
+/* Place Cards & Interactive Travel Map (Blowfish light/dark adaptive) */
+.bf-place-card {
+  margin: 1rem 0;
+  padding: 0.9rem 1.05rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(var(--color-neutral-300), 0.7);
+  background: rgba(var(--color-neutral-100), 0.7);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+.dark .bf-place-card {
+  border-color: rgba(var(--color-neutral-700), 0.9);
+  background: rgba(var(--color-neutral-900), 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+.bf-place-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.bf-place-icon {
+  margin-top: 2px;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--color-primary-500), 0.14);
+  color: rgb(var(--color-primary-600));
+}
+.dark .bf-place-icon {
+  background: rgba(var(--color-primary-400), 0.16);
+  color: rgb(var(--color-primary-300));
+}
+.bf-place-body { min-width: 0; }
+.bf-place-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.bf-place-name {
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.35;
+  color: rgb(var(--color-neutral-900));
+}
+.dark .bf-place-name { color: rgb(var(--color-neutral-100)); }
+.bf-place-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--color-primary-500), 0.45);
+  background: rgba(var(--color-primary-500), 0.12);
+  color: rgb(var(--color-primary-700));
+}
+.dark .bf-place-tag {
+  border-color: rgba(var(--color-primary-400), 0.45);
+  color: rgb(var(--color-primary-300));
+}
+.bf-place-addr {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: rgb(var(--color-neutral-600));
+  word-break: break-word;
+}
+.dark .bf-place-addr { color: rgb(var(--color-neutral-400)); }
+.bf-place-note {
+  margin: 0.3rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgb(var(--color-neutral-700));
+}
+.dark .bf-place-note { color: rgb(var(--color-neutral-300)); }
+.bf-place-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.45rem;
+}
+.bf-place-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.38rem 0.72rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(var(--color-neutral-400), 0.55);
+  background: rgba(var(--color-neutral), 0.85);
+  color: rgb(var(--color-neutral-800)) !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none !important;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+.dark .bf-place-btn {
+  border-color: rgba(var(--color-neutral-600), 0.85);
+  background: rgba(var(--color-neutral-800), 0.9);
+  color: rgb(var(--color-neutral-100)) !important;
+}
+.bf-place-btn:hover {
+  border-color: rgb(var(--color-primary-500));
+  color: rgb(var(--color-primary-600)) !important;
+}
+.dark .bf-place-btn:hover {
+  border-color: rgb(var(--color-primary-400));
+  color: rgb(var(--color-primary-300)) !important;
+}
+
+/* Interactive Leaflet Travel Map */
+.bf-map-wrap {
+  margin: 1.5rem 0;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(var(--color-neutral-300), 0.7);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+.dark .bf-map-wrap {
+  border-color: rgba(var(--color-neutral-700), 0.9);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.bf-map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  border-top: 1px solid rgba(var(--color-neutral-300), 0.6);
+  background: rgba(var(--color-neutral-100), 0.75);
+  color: rgb(var(--color-neutral-600));
+  font-size: 0.76rem;
+}
+.dark .bf-map-bar {
+  border-top-color: rgba(var(--color-neutral-700), 0.9);
+  background: rgba(var(--color-neutral-900), 0.6);
+  color: rgb(var(--color-neutral-400));
+}
+.dark .travel-leaflet-map {
+  background: #1a1f26;
+}
+.dark .travel-leaflet-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+}
+.travel-map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #0ea5e9;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+.travel-leaflet-map .leaflet-popup-content {
+  margin: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.travel-map-popup-title {
+  font-weight: 700;
+  margin-bottom: 2px;
+  color: #111827;
+}
+.travel-map-popup-note {
+  color: #4b5563;
+  margin-bottom: 6px;
+}
+.travel-map-popup-link {
+  color: #0284c7 !important;
+  font-weight: 600;
+  text-decoration: underline;
+}
