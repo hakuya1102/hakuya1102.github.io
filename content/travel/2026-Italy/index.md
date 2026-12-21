@@ -174,7 +174,7 @@ typora-copy-images-to: images
   name="Restaurant & Pizzeria Vedl Mulin"
   tag="Food"
   address="Piazza S. Antonio / Strada Rezia, 142, 39046 Ortisei BZ, Italy"
-  note="圣安东尼奥广场旁（根据 EXIF 46.5732, 11.6740 定位，如非此家可手动核对），炸猪排、牛排与烤虾沙拉收尾。"
+  note="圣安东尼奥广场拐角处，坐在室外露天桌位吃炸猪排、牛排与烤虾沙拉给暴走的一天收尾。"
 >}}
 
 ---
@@ -224,7 +224,7 @@ typora-copy-images-to: images
   <img src="images/IMG_7889.webp" class="grid-w50" alt="17:04 跨过自由桥（Ponte della Libertà）驶入威尼斯泄湖" />
 {{< /gallery >}}
 
-七点在 Cannaregio 的运河边找了家小酒馆歇脚，点了一盘威尼斯 **Cicchetti** 配 **Spritz**。事实证明 Cicchetti 是真好吃的——比这一路上各种奇奇怪怪形状的意面搭配各种奇奇怪怪的酱好吃，也能很好地掩盖 Spritz 的苦。
+七点在 Cannaregio 的步行小巷里钻进一家本地人扎堆的传统酒馆 **Cantina Aziende Agricole**，点了招牌 **Cicchetti**、**Spritz** 和三盘不同形状的手工意面。事实证明 Cicchetti 是真好吃的——涂着鱼泥或铺着 Mortadella、火腿无花果的小面包，比各种奇奇怪怪形状的意面搭配各种奇奇怪怪的酱好吃，也能很好地掩盖 Spritz 的苦。
 
 {{< gallery >}}
   <img src="images/IMG_7893.webp" class="grid-w50 md:grid-w33" alt="傍晚抵达威尼斯，夕阳下的古老窄水道" />
@@ -233,11 +233,10 @@ typora-copy-images-to: images
 {{< /gallery >}}
 
 {{< place
-  name="Cannaregio 运河边 Bacaro（待手动确认店名）"
-  tag="Food · 待确认"
-  address="Sotoportego della Bolza / Fondamenta della Misericordia, Cannaregio, Venezia (EXIF: 45.44452, 12.32903)"
-  maps="https://www.google.com/maps/search/?api=1&query=45.44452,12.32903"
-  note="19:05 在运河边吃 Cicchetti 配 Spritz 的小酒馆，紧邻 Fondamenta della Misericordia，点击链接可直接在地图确认具体门面。"
+  name="Cantina Aziende Agricole"
+  tag="Food"
+  address="Rio Terà Farsetti, 1847/A, 30121 Venezia VE, Italy"
+  note="Cannaregio 步行小巷里的传统 Bacaro，玻璃柜台现挑 Cicchetti（配棕色牛皮纸圆木盘）+ 各种手工意面与 Spritz，离 Strada Nova 仅几步路。"
 >}}
 
 入夜后穿过 **里亚托桥（Ponte di Rialto）** 欣赏大运河两岸的灯火，最后一路晃到 **圣马可广场**，在百年咖啡馆 `Gran Caffè Quadri` 的白色大遮阳伞外蹭听了一会儿礼服四人乐团的露天演奏。
@@ -267,11 +266,10 @@ typora-copy-images-to: images
 {{< figure src="images/IMG_8026.webp" caption="陶尔米纳老城晚餐：西西里海鲜炸物、粗管面与摩尔人陶瓷杯" >}}
 
 {{< place
-  name="陶尔米纳老城海鲜餐厅（待手动确认店名）"
-  tag="Food · 待确认"
-  address="Taormina Historic Center, 98039 Taormina ME, Italy（该组照片未记录 GPS，位于 Corso Umberto / 教堂广场附近）"
-  maps="https://www.google.com/maps/search/?api=1&query=Taormina+Historic+Center+seafood+restaurant"
-  note="店内有驻唱吉他手、蓝绿瓷砖风桌面与摩尔人陶瓷杯，供应炸海鲜拼盘与 Paccheri 粗管面。"
+  name="Ristorante Il Ciclope"
+  tag="Food"
+  address="Corso Umberto, 230, 98039 Taormina ME, Italy"
+  note="陶尔米纳主街老城餐厅，店内有吉他驻唱与蓝绿瓷砖风桌面，用摩尔人陶瓷杯配炸海鲜拼盘与 Paccheri 粗管面开启南意第一餐。"
 >}}
 
 ---
@@ -297,11 +295,10 @@ typora-copy-images-to: images
 {{< /gallery >}}
 
 {{< place
-  name="Family Food Gastronomia Polleria（待复核店名）"
-  tag="Food · 疑似"
-  address="Via Luigi Pirandello, 16, 98039 Taormina ME, Italy (EXIF: 37.85459, 15.28949)"
-  maps="https://www.google.com/maps/search/?api=1&query=Family+Food+Gastronomia+Polleria+Via+Luigi+Pirandello+Taormina"
-  note="Via Luigi Pirandello 路边主打烤鸡（Pollo Arrosto）与茄子千层（Parmigiana di Melanzane）的当地熟食小馆，和可乐绝配。"
+  name="Family Food Gastronomia Polleria"
+  tag="Food"
+  address="Via Luigi Pirandello, 16, 98039 Taormina ME, Italy"
+  note="Via Luigi Pirandello 路边主打烤鸡（Pollo Arrosto）与茄子千层（Parmigiana di Melanzane）的当地熟食小馆，和冰可乐绝配。"
 >}}
 
 ---
@@ -340,11 +337,10 @@ typora-copy-images-to: images
 {{< /gallery >}}
 
 {{< place
-  name="Via Euplio Reina 街边西西里餐厅（待确认：Trattoria U Fucularu / Sapuri）"
-  tag="Food · 待确认"
-  address="Via Euplio Reina, 13–20, 95131 Catania CT, Italy (EXIF: 37.50418, 15.08833)"
-  maps="https://www.google.com/maps/search/?api=1&query=37.50418,15.08833"
-  note="吃完前菜没主动招手就一直不上主菜的街边彩绘盘餐厅（桌下有固定讨食小奶牛猫），精准位于 Via Euplio Reina 13–20 号一带。"
+  name="Trattoria U Fucularu"
+  tag="Food"
+  address="Via Euplio Reina, 20, 95131 Catania CT, Italy"
+  note="卡塔尼亚老城巷子里的西西里彩绘盘街边小馆（桌下常驻乞食小奶牛猫）。温馨提示：吃完前菜记得主动招手喊服务员上下一道菜。"
 >}}
 
 晚上八点半饭后逛到老城广场，正好撞上一场夜间 **Commedia dell'Arte 即兴喜剧快闪**——灯架与黑毯拼出的露天舞台上，红袍与彩条戏服演员演得热火朝天：**Arlecchino!**
