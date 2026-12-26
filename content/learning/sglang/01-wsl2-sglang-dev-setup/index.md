@@ -1,7 +1,7 @@
 ---
 title: "WSL2 + RTX 4060 Ti 搭建 LLM 推理引擎开发环境与目录架构"
 date: 2026-12-21T00:40:00+08:00
-draft: false
+draft: true
 summary: "在 Windows 10 + E 盘独立 WSL2 (Ubuntu 24.04) + RTX 4060 Ti 16GB 上，搭建 SGLang 1.0 与 nano-vllm 双推理引擎可调试环境的完整目录规划、核心踩坑与跨设备远程开发架构。"
 tags: ["SGLang", "nano-vllm", "WSL2", "CUDA", "LLM推理"]
 categories: ["学习记录"]
