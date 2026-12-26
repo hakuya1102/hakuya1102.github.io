@@ -16,7 +16,7 @@ typora-copy-images-to: images
 
 当时我们走累了坐在门口台阶上，见几位大叔走过来，还以为那里不让坐，赶紧起身让位。聊了两句才知道，我们刚才坐的地方，正好是他们十年前合照的同款位置。他们兴冲冲地翻出手机里的旧照片给我们看——故地重游，想让我们再帮他们拍一张。恰好，他们是三个人，我们也是三个人~
 
-之前在小红书受限于 1000 字，只能把这趟横跨意大利南北的十一天压缩成几段碎片。趁着相册里的时间线、经纬度、手记和那些奇怪的细节都还新鲜，干脆按修正后的意大利当地时间（CEST / UTC+2），把这一路开过的公路、吃过的馆子、踩过的坑和撞见的巧合，老老实实写成一份完整版。
+趁着相册里的时间线、经纬度、手记和那些奇怪的细节都还新鲜，干脆按修正后的意大利当地时间（CEST / UTC+2），把这一路开过的公路、吃过的馆子、踩过的坑和撞见的巧合，老老实实写成一份完整版。
 
 > **行程速览**
 >
@@ -294,7 +294,7 @@ typora-copy-images-to: images
 
 十点多干脆弃了原计划的山顶小镇 Castelmola，直接下到 **贝拉岛（Isola Bella）** 痛痛快快**下了海**；午后再上山逛老城主街和 **古希腊剧场（Teatro Antico）**。客观地说，陶尔米纳的槽点非常实在：商业街上吃饭贵得要死，贝拉岛还要单独收门票，古剧场买了门票进去甚至发现舞台中央正搭着脚手架在修缮——但当海风吹过来，穿过松柏树干望向翡翠海湾，或是站在剧场最高处眺望整片地中海海岸线时，还是挺好地满足了没见过地中海的我们的幻想。
 
-{{< carousel images="{images/IMG_8051.webp,images/DSC08595.webp,images/IMG_8109.webp,images/IMG_8110.webp}" aspectRatio="4-3" interval="4000" captions="{IMG_8051.webp:10:21 阳光下铺满明黄色遮阳伞的贝拉岛海湾,DSC08595.webp:10:25 松柏框景下的贝拉岛蔚蓝海湾（A7C2 精修）,IMG_8109.webp:14:00 买票进来发现在修缮中的古希腊剧场,IMG_8110.webp:14:38 从古剧场望出去的地中海海岸线与山城}" >}}
+{{< carousel images="{images/IMG_8051.webp,images/DSC08595.webp,images/IMG_8109.webp,images/IMG_8110.webp}" aspectRatio="4-3" interval="4000" captions="{IMG_8051.webp:10:21 阳光下铺满明黄色遮阳伞的贝拉岛海湾,DSC08595.webp:10:25 松柏框景下的贝拉岛蔚蓝海湾,IMG_8109.webp:14:00 买票进来发现在修缮中的古希腊剧场,IMG_8110.webp:14:38 从古剧场望出去的地中海海岸线与山城}" >}}
 
 {{< gallery >}}
   <img src="images/IMG_8052.webp" class="grid-w33" alt="松树干框景下的贝拉岛浅滩与礁石" />
@@ -320,7 +320,7 @@ typora-copy-images-to: images
 
 导览说上个月刚喷发过，带我们蹲下来摸地上还冒着热气的小土窝；我们居然还在寸草不生的火山灰下找到一只活着的瓢虫！转头看见旁边有小团体钻进漆黑的地洞里，几个人当场心动，开始搜起这里有没有火山口 / 岩浆探索之旅。
 
-{{< carousel images="{images/IMG_8186.webp,images/IMG_8194.webp,images/DSC08895.webp,images/IMG_8220.webp}" aspectRatio="4-3" interval="4000" captions="{IMG_8186.webp:12:14 埃特纳漆黑火山灰坡地与翻涌云海,IMG_8194.webp:12:29 深邃粗砺的火山口旷野,DSC08895.webp:12:34 火山锥顶徒步者剪影与巨型积云（A7C2 精修）,IMG_8220.webp:12:50 亲手探进地上还冒着热气的小土窝}" >}}
+{{< carousel images="{images/IMG_8186.webp,images/IMG_8194.webp,images/DSC08895.webp,images/IMG_8220.webp}" aspectRatio="4-3" interval="4000" captions="{IMG_8186.webp:12:14 埃特纳漆黑火山灰坡地与翻涌云海,IMG_8194.webp:12:29 深邃粗砺的火山口旷野,DSC08895.webp:12:34 火山锥顶徒步者剪影与巨型积云,IMG_8220.webp:12:50 亲手探进地上还冒着热气的小土窝}" >}}
 
 {{< gallery >}}
   <img src="images/IMG_8177.webp" class="grid-w50 md:grid-w33" alt="现代工具：直冲 2900 米的埃特纳四驱大轮越野小巴" />
@@ -333,7 +333,7 @@ typora-copy-images-to: images
 晚上在 `Via Euplio Reina` 街边一家铺着西西里彩绘陶盘的餐厅 **Trattoria U Fucularu** 吃晚饭（€97.5 / 3 人），踩了西西里第一个用餐文化坑：我们吃完 appetizer 没有主动叫服务员，结果就一直没上下一道菜（后来才懂好像真得主动喊😭），倒是桌子底下一直蹲着一只仰头等投喂的西西里小奶牛猫陪我们干等。一顿各种茄子主菜吃完，靠两枚撒满开心果碎的“高级可鲁丽”（Cannoli）找补回来。
 
 {{< gallery >}}
-  <img src="images/DSC09046.webp" class="grid-w50 md:grid-w33" alt="卡塔尼亚笔直的巴洛克长街与远方教堂穹顶（A7C2 精修）" />
+  <img src="images/DSC09046.webp" class="grid-w50 md:grid-w33" alt="卡塔尼亚笔直的巴洛克长街与远方教堂穹顶" />
   <img src="images/IMG_8298.webp" class="grid-w50 md:grid-w33" alt="街边西西里彩绘陶盘前菜拼盘（吃完干等主菜的起点）" />
   <img src="images/IMG_8299.webp" class="grid-w50 md:grid-w33" alt="桌下全程仰头陪我们等主菜的小奶牛猫" />
 {{< /gallery >}}
@@ -366,12 +366,12 @@ typora-copy-images-to: images
 
 {{< gallery >}}
   <img src="images/IMG_8347.webp" class="grid-w50 md:grid-w33" alt="西西里贴面级极限停车现场" />
-  <img src="images/DSC09205.webp" class="grid-w50 md:grid-w33" alt="锡拉库萨造型赛博的圣母泪教堂（A7C2 精修）" />
+  <img src="images/DSC09205.webp" class="grid-w50 md:grid-w33" alt="锡拉库萨造型赛博的圣母泪教堂" />
   <img src="images/IMG_8430.webp" class="grid-w50 md:grid-w33" alt="诺托街边贩卖机前三人冰镇 Estathé 干杯" />
 {{< /gallery >}}
 
 {{< gallery >}}
-  <img src="images/DSC09395.webp" class="grid-w50" alt="诺托海神喷泉雕塑与圣多米尼克巴洛克教堂（A7C2 精修）" />
+  <img src="images/DSC09395.webp" class="grid-w50" alt="诺托海神喷泉雕塑与圣多米尼克巴洛克教堂" />
   <img src="images/IMG_8436.webp" class="grid-w50" alt="午后暖阳下的诺托海神喷泉与蜂蜜色教堂立面" />
 {{< /gallery >}}
 
@@ -418,7 +418,7 @@ typora-copy-images-to: images
 
 {{< gallery >}}
   <img src="images/CB2F6578B7035899932C9F0DA7F6BFF8.webp" class="grid-w33" alt="雨后傍晚金色逆光下的罗马石板小巷" />
-  <img src="images/DSC09623.webp" class="grid-w66" alt="蓝调时刻台伯河、圣天使桥与圣彼得大教堂倒影（A7C2 精修）" />
+  <img src="images/DSC09623.webp" class="grid-w66" alt="蓝调时刻台伯河、圣天使桥与圣彼得大教堂倒影" />
 {{< /gallery >}}
 
 晚上的觅食路线则彻底放飞：吃了一周多意面的亚洲胃开始叛变，七点多先在梵蒂冈城墙外的街边栏杆上痛快干了第一桶 **Jollibee（快乐蜂）** 炸鸡配肉汁（€16.5）；八点半又拐进不远处的 **BE.RE. + Trapizzino**（€29.3）打卡罗马人气“意式肉夹馍”。三角形厚披萨口袋塞着**绿酱牛舌**其实还行，但桌上配的那一整碗油亮绿橄榄，真的极其诡异且难以入口。
@@ -454,7 +454,7 @@ typora-copy-images-to: images
 
 {{< gallery >}}
   <img src="images/IMG_8573.webp" class="grid-w50 md:grid-w33" alt="清晨 6 点摸黑奔赴雨后反光的 Barberini 地铁站" />
-  <img src="images/DSC09643.webp" class="grid-w50 md:grid-w33" alt="马耳他骑士团锁孔黎明远眺圣彼得大教堂圆顶（A7C2 精修）" />
+  <img src="images/DSC09643.webp" class="grid-w50 md:grid-w33" alt="马耳他骑士团锁孔黎明远眺圣彼得大教堂圆顶" />
   <img src="images/IMG_8600.webp" class="grid-w50 md:grid-w33" alt="07:25 罗马地铁站打卡：Apple Watch 忠实汇报“压力过载”" />
 {{< /gallery >}}
 
@@ -462,12 +462,12 @@ typora-copy-images-to: images
 
 {{< gallery >}}
   <img src="images/IMG_8611.webp" class="grid-w50" alt="圣彼得广场贝尔尼尼柱廊全景" />
-  <img src="images/DSC09732.webp" class="grid-w50" alt="圣彼得大教堂内米开朗基罗《圣殇》（Pietà）（A7C2 精修）" />
+  <img src="images/DSC09732.webp" class="grid-w50" alt="圣彼得大教堂内米开朗基罗《圣殇》（Pietà）" />
 {{< /gallery >}}
 
 {{< figure src="images/IMG_8642.webp" caption="圣彼得大教堂内部金碧辉煌的华盖与穹顶" >}}
 
-下午两点多走到 **罗马斗兽场** 时天降中雨，广场上瞬间多出一大片五颜六色的一次性雨衣。我们也顶着雨掏出了万里迢迢背来的人教版高中《历史》课本，完成了和封面本尊的跨次元同框；顺路又去二刷了**第二顿 Jollibee 快乐蜂**（€31，彻底投降），走前再瞄了眼人挤人密度完全不输国庆景区的 **特莱维喷泉（许愿池）**。
+下午两点多走到 **罗马斗兽场** 时天降中雨，广场上瞬间多出一大片五颜六色的一次性雨衣。我们在旁边路边长石椅下找到了一本人教版高中《历史》课本——估计是前面哪位中国游客留下的，因为下雨，虽然包着塑料袋，还是湿了很多。借着雨势和这本湿漉漉的课本，完成了和封面本尊的跨次元同框；顺路又去二刷了**第二顿 Jollibee 快乐蜂**（€31，彻底投降），走前再瞄了眼人挤人密度完全不输国庆景区的 **特莱维喷泉（许愿池）**。
 
 {{< gallery >}}
   <img src="images/IMG_8680.webp" class="grid-w50" alt="雨中罗马斗兽场与高中《历史》课本封面同框打卡" />
